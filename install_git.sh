@@ -12,11 +12,12 @@ if [ ! -e ~/.gitconfig.local ]; then
     echo "created ~/.gitconfig.local"
 fi
 
-# work identity — only on a machine where you work. Skip on personal boxes/Pis.
-if [ ! -e ~/.gitconfig-work ]; then
+# work identity — opt-in, only on a machine where you work:  INSTALL_WORK=1 ./install_git.sh
+# (personal boxes/Pis get no work file at all, so nothing work-related ever lands there)
+if [ "${INSTALL_WORK:-0}" = "1" ] && [ ! -e ~/.gitconfig-work ]; then
     cp "$here/git/gitconfig-work.example" ~/.gitconfig-work
     chmod 600 ~/.gitconfig-work
-    echo "created ~/.gitconfig-work  <-- edit it with your work name/email (or delete it on personal machines)"
+    echo "created ~/.gitconfig-work  <-- edit it with your work name/email"
 fi
 
 # an old plaintext credential store is a liability

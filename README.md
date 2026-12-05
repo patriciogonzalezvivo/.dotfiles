@@ -66,5 +66,5 @@ cd .dotfiles
 
 * `.gitconfig` (tracked) defaults to the **personal** identity. Work repos (remote under an Adobe org, or under `~/work/`) automatically switch to `~/.gitconfig-work` via `includeIf`. Check with `git whoami`.
 * Never tracked, always per-machine: `~/.localrc` (secrets/work env vars, `chmod 600`), `~/.gitconfig-work`, `~/.gitconfig.local`, `~/.ssh/config`.
-* `./install_git.sh` creates the per-machine files; `ssh/config.example` is the SSH template (one key per identity).
+* `./install_git.sh` creates `~/.gitconfig.local`; the work file is opt-in (`INSTALL_WORK=1 ./install_git.sh`, work machine only); `ssh/config.example` is the SSH template (one key per identity).
 * Templates: `git/`, `ssh/`. Rex config: `rex/` (symlinked to `~/.config/rex`).
