@@ -1,0 +1,9 @@
+# Copy to ~/.gitconfig-work (do NOT track the real one).
+[user]
+	name = Your Name
+	email = you@company.com
+# Work repos must use the work SSH key (see ssh/config.example, Host github.com-work)
+# [core]
+# 	sshCommand = ssh -i ~/.ssh/id_ed25519_work -o IdentitiesOnly=yes
+# [commit]
+# 	gpgsign = true

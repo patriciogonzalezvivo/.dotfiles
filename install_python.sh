@@ -1,89 +1,36 @@
 #!/bin/bash
+# Python dev environment. Python 2 packages are gone from every supported distro; this
+# uses python3 + venv (stdlib) and never touches the system site-packages.
+source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
-os=$(uname)
-arq=$(uname -m)
+apps_osx="python freetype pyqt sdl2 sdl2_image sdl2_ttf sdl2_mixer gstreamer pipx"
+apps_linux_common="python3-dev python3-pip python3-venv python3-setuptools pipx libxml2-dev libxslt1-dev python3-lxml xclip xsel"
+apps_linux_rpi="libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev libgl-dev libgles-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-alsa libmtdev-dev"
+apps_linux_ubuntu="ffmpeg libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev libportmidi-dev libswscale-dev libavformat-dev libavcodec-dev zlib1g-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good"
+apps_linux_jetson="libopenblas-dev gfortran libhdf5-serial-dev hdf5-tools nodejs-dev node-gyp libssl-dev"   # libatlas-base-dev / libssl1.0-dev no longer exist
+apps_linux_arch="python python-pip python-virtualenv python-pipx"
+python_base_modules="numpy scipy matplotlib"
+venv_dir=~/.virtualenvs/base
 
-apps_osx="python freetype pyqt sdl2 sdl2_image sdl2_ttf sdl2_mixer gstreamer"
-apps_linux_rpi="python-dev libxml2-dev libxslt-dev python3-lxml python-lxml libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev libgl1-mesa-dev libgles2-mesa-dev python-setuptools libgstreamer1.0-dev gstreamer1.0-plugins-{bad,base,good,ugly} gstreamer1.0-{omx,alsa} libmtdev-dev xclip xsel"
-apps_linux_ubuntu="python-dev python-pip python3-dev python3-pip ffmpeg libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev libportmidi-dev libswscale-dev libavformat-dev libavcodec-dev zlib1g-dev libgstreamer1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good"
-apps_linux_ubuntu_jetson="libatlas-base-dev gfortran libhdf5-serial-dev hdf5-tools "
-apps_linux_arch=""
-python_global="virtualenv virtualenvwrapper "
-python_base_modules="turses numpy scipy matplotlib"
-
-
-#   Install Applications
-#   ===============================================================
-if [ $os == "Linux" ]; then
-
-    # DEBIAN LINUX distributions
+if [ "$os" == "Linux" ]; then
     if [ -e /usr/bin/apt ]; then
-
-        # on Debian Linux distributions
-        sudo apt-get update
-        sudo apt-get upgrade
-
-        # on RaspberryPi
-        if [ $arq == "armv6l" ] || [ $arq == "armv7l" ]; then
-            sudo apt-get install $apps_linux_rpi
-            
-        # on Jetson Nano
-        elif [ $arq == "aarch64" ]; then
-            sudo apt-get install nodejs-dev node-gyp libssl1.0-dev
-            sudo apt-get install $apps_linux_ubuntu 
-            sudo apt-get install $apps_linux_ubunut_jetson
-
+        apt_refresh
+        apt_install $apps_linux_common
+        if is_rpi_32; then
+            apt_install $apps_linux_rpi
         else
-            sudo apt-get install $apps_linux_ubuntu
+            apt_install $apps_linux_ubuntu
+            [ "$arq" = "aarch64" ] && apt_install $apps_linux_jetson
         fi
-
-        # Install Python need files
-        if [ ! -e /usr/local/bin/pip ]; then
-            wget https://bootstrap.pypa.io/get-pip.py
-            sudo python get-pip.py
-            rm get-pip.py
-        fi
-
-    # ARCH LINUX distribution
     elif [ -e /usr/bin/pacman ]; then
-
-        sudo pacman -Sy
-        sudo pacman -S $apps_linux_arch
-
+        sudo pacman -Sy --needed $apps_linux_arch
     fi
-
-elif [ $os == "Darwin" ]; then
-    
-    # ON MacOX 
-    
-    if test ! -e "/usr/local/bin/brew"  &&  test ! -e "/opt/homebrew/bin/brew" ; then
-        ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
-    fi
-
-    brew update
-    brew upgrade
+elif [ "$os" == "Darwin" ]; then
+    ensure_brew
     brew install $apps_osx
 fi
 
-if test -e "/usr/local/bin/pip" || test -e "/opt/homebrew/bin/pip" ; then
-    pip install $python_global
-fi
-
-if test -e "/usr/local/bin/pip3" || test -e "/opt/homebrew/bin/pip3"; then
-    pip3 install $python_global
-fi
-
-## Finish instalation of python modules under base virtual enviroment
-source ~/.zshrc
-if [ ! -d ~/.virtualenvs/base ]; then
-    mkvirtualenv base
-    workon base
-fi
-
-if test -e "/usr/local/bin/pip" || test -e "/opt/homebrew/bin/pip"; then
-    pip install $python_base_modules --user
-fi
-
-if test -e "/usr/local/bin/pip3" || test -e "/opt/homebrew/bin/pip3"; then
-    pip3 install $python_base_modules --user
-fi
+# Base environment (replaces virtualenvwrapper's mkvirtualenv, which also needed a sourced .zshrc).
+# Activate with:  source ~/.virtualenvs/base/bin/activate
+venv_install "$venv_dir" $python_base_modules
+echo "base venv ready: source $venv_dir/bin/activate"

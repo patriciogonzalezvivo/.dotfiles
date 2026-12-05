@@ -1,7 +1,7 @@
 #!/bin/bash
 
 sudo adduser $1 
-sudo visudog
+sudo visudo
 sudo usermod -a -G pi $1
 sudo usermod -a -G adm $1
 sudo usermod -a -G sudo $1

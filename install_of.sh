@@ -3,7 +3,7 @@
 os=$(uname)
 arq=$(uname -m)
 addons=(jeffcrouse/ofxJSON patriciogonzalezvivo/ofxSDFFont patriciogonzalezvivo/ofxFX patriciogonzalezvivo/ofxShader patriciogonzalezvivo/ofxLabels)
-projects=(patriciogonzalezvivo/Serial patriciogonzalezvivo/Orbits patriciogonzalezvivo/SkyMaps patriciogonzalezvivo/Solar patriciogonzalezvivo/Luna patriciogonzalezvivo/Estrellas patriciogonzalezvivo/Orbits patriciogonzalezvivo/Sol patriciogonzalezvivo/Hearth)
+projects=(patriciogonzalezvivo/Serial patriciogonzalezvivo/Orbits patriciogonzalezvivo/SkyMaps patriciogonzalezvivo/Solar patriciogonzalezvivo/Luna patriciogonzalezvivo/Estrellas patriciogonzalezvivo/Sol patriciogonzalezvivo/Hearth)
 
 if [ -d ~/Desktop ]; then
     cd ~/Desktop
@@ -14,14 +14,14 @@ git clone --depth 1 --recursive git@github.com:openframeworks/openFrameworks.git
 cd openFrameworks
 
 # Download Libraries, dependences and Codecs
-if [ $os == "Linux" ]; then
+if [ "$os" == "Linux" ]; then
 
     # DEBIAN LINUX distributions
     if [ -e /usr/bin/apt ]; then
 
         pushd scripts/linux 
         ./download_libs.sh
-        if [ $arq == "armv6l" ] || [ $arq == "armv7l" ]; then
+        if [ "$arq" == "armv6l" ] || [ "$arq" == "armv7l" ]; then
             pushd debian
             sudo ./install_dependencies.sh
             sudo ./install_codecs.sh
@@ -41,7 +41,7 @@ if [ $os == "Linux" ]; then
 
         pushd scripts/linux 
         ./download_libs.sh
-        if [ $arq == "armv7l" ]; then
+        if [ "$arq" == "armv7l" ]; then
             pushd archlinux_armv7
             sudo ./install_dependencies.sh
             sudo ./install_codecs.sh
@@ -59,7 +59,7 @@ if [ $os == "Linux" ]; then
     fi
 
 
-elif [ $os == "Darwin" ]; then
+elif [ "$os" == "Darwin" ]; then
     pushd scripts/osx
     ./download_libs.sh
     popd
@@ -68,9 +68,9 @@ fi
 # Build ProjectGenerator
 pushd apps/projectGenerator
     pushd scripts
-        if [ $os == "Linux" ]; then
+        if [ "$os" == "Linux" ]; then
           pushd linux
-        elif [ $os == "Darwin" ]; then
+        elif [ "$os" == "Darwin" ]; then
           pushd osx
         fi
         ./buildPG.sh

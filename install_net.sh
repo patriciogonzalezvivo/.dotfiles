@@ -1,64 +1,36 @@
 #!/bin/bash
+# Network / security tools. Only run on machines/networks you own or are authorised to test.
+source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
-os=$(uname)
-arq=$(uname -m)
+apps_common="nmap ngrep aircrack-ng"                          # cross-platform
+apps_linux_common="lsof tcpdump iotop fail2ban netcat-openbsd macchanger net-tools"
+apps_linux_ubuntu="wireshark"
+apps_linux_arch="gnu-netcat"
+# dropped: dstat (unmaintained; use `dool` or `btop`), `nc` (built into macOS; not a brew formula)
 
-apps_common="lsof tcpdump dstat iotop fail2ban nmap ngrep aircrack-ng "
-apps_osx="nc "
-apps_linux_debian_common="netcat macchanger net-tools"
-apps_linux_rpi="nc "
-apps_linux_ubuntu="wireshark "
-apps_linux_arch="gnu-netcat"   
+if [ "$os" == "Linux" ]; then
 
-#   Install Applications
-#   ===============================================================
-if [ $os == "Linux" ]; then
-
-    # DEBIAN LINUX distributions
     if [ -e /usr/bin/apt ]; then
-
-        # updata and install basics
-        sudo apt-get update
-        sudo apt-get upgrade
-        sudo apt-get install $apps_common
-        sudo apt-get install $apps_linux_debian_common
-
-        # on RaspberryPi
-        if [ $arq == "armv6l" ] || [ $arq == "armv7l" ]; then
-            sudo apt-get install $apps_linux_rpi
-
-        # on Ubuntu distro
-        else
-            sudo apt-get install $apps_linux_ubuntu
-        fi
-    
-    # ARCH LINUX distribution
+        apt_refresh
+        apt_install $apps_common $apps_linux_common
+        is_rpi_32 || apt_install $apps_linux_ubuntu
     elif [ -e /usr/bin/pacman ]; then
-
-        sudo pacman -Sy
-        sudo pacman -S $apps_common
-        sudo pacman -S $apps_linux_arch    
+        sudo pacman -Sy --needed $apps_common $apps_linux_arch
     fi
 
-    # Install driver for TP-Link TL-WN722N
-    cd ~
-    git clone git@github.com:aircrack-ng/rtl8188eus.git
-    cd rtl8188eus
-    make && sudo make install
-    echo 'blacklist r8188eu' | sudo tee -a '/etc/modprobe.d/realtek.conf'
-    echo 'blacklist rtl8xxxu' | sudo tee -a '/etc/modprobe.d/realtek.conf'
-    rmmod r8188eu rtl8xxxu 8188eu
-    modprobe 8188eu
-
-elif [ $os == "Darwin" ]; then
-    
-    # ON MacOX 
-    if test ! -e "/usr/local/bin/brew"  &&  test ! -e "/opt/homebrew/bin/brew" ; then
-        ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
+    # Out-of-tree driver for TP-Link TL-WN722N v2/v3 (RTL8188EUS). Often fails to build on
+    # recent kernels (6.x) and the mainline rtl8xxxu driver may already work — opt in explicitly:
+    #   INSTALL_RTL8188EUS=1 ./install_net.sh
+    if [ "${INSTALL_RTL8188EUS:-0}" = "1" ]; then
+        apt_install build-essential dkms "linux-headers-$(uname -r)" git
+        cd ~ && git clone https://github.com/aircrack-ng/rtl8188eus.git && cd rtl8188eus || exit 1
+        make && sudo make install
+        printf 'blacklist r8188eu\nblacklist rtl8xxxu\n' | sudo tee /etc/modprobe.d/realtek.conf >/dev/null
+        sudo rmmod r8188eu rtl8xxxu 2>/dev/null
+        sudo modprobe 8188eu
     fi
 
-    brew update
-    brew upgrade
+elif [ "$os" == "Darwin" ]; then
+    ensure_brew
     brew install $apps_common
-    brew install $apps_osx
 fi

@@ -1,0 +1,25 @@
+# Copy to ~/.ssh/config. One key per identity, never shared. Generate with:
+#   ssh-keygen -t ed25519 -a 100 -C "personal" -f ~/.ssh/id_ed25519_personal   (set a passphrase!)
+#   ssh-keygen -t ed25519 -a 100 -C "work"     -f ~/.ssh/id_ed25519_work
+# Add each PUBLIC key to its own GitHub account, then verify with:  ssh -T git@github.com-work
+
+Host *
+    AddKeysToAgent yes
+    IdentitiesOnly yes
+    ServerAliveInterval 60
+    # macOS only (ignored elsewhere thanks to IgnoreUnknown):
+    IgnoreUnknown UseKeychain
+    UseKeychain yes
+
+# Personal repos:  git@github-personal:patriciogonzalezvivo/<repo>.git
+Host github-personal
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519_personal
+
+# Work repos (Adobe):  git@github.com-work:Adobe-CreativeCloud/<repo>.git
+# (the includeIf in .gitconfig already matches this alias)
+Host github.com-work
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519_work

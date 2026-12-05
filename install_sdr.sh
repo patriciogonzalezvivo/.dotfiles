@@ -1,33 +1,29 @@
 #!/bin/bash
-
-os=$(uname)
-arq=$(uname -m)
+# Software-defined radio tools. Only transmit/test where you are licensed and authorised.
+source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
 apps_common="cmake python3 minimodem swig gr-osmosdr golang"
-apps_osx="libusb sox rtlsdr librtlsdr hackrf airspy inspectrum" # gr-baz gr-fosphor libmirisdr"
-apps_linux_debian_common="build-essential pkg-config libusb-1.0-0 libusb-1.0-0-dev libhackrf0 libhackrf-dev libsoxr0 libsoxr-dev libairspy0 libairspy-dev libmirisdr0 libmidirsdr-dev ibconfig-dev libjpeg-dev libconfig9 libboost-dev sqlite pyqt4-dev-tools liblog4cpp5-dev gnuradio-dev qsstv ax25-apps ax25mail-utils ax25-node ax25-tools ax25-xtools soundmodem libfftw3-dev qt5-default"
+apps_osx="libusb sox librtlsdr hackrf airspy inspectrum" # gr-baz gr-fosphor libmirisdr"
+apps_linux_debian_common="build-essential pkg-config libusb-1.0-0-dev libhackrf-dev libsoxr-dev libairspy-dev libmirisdr-dev libconfig-dev libjpeg-dev libboost-dev sqlite3 libsqlite3-dev liblog4cpp5-dev gnuradio-dev qsstv ax25-apps ax25mail-utils ax25-node ax25-tools ax25-xtools soundmodem libfftw3-dev qtbase5-dev"   # removed: pyqt4-dev-tools (Qt4), qt5-default (gone since Ubuntu 21.04); fixed typos libmidirsdr-dev / ibconfig-dev
 apps_linux_rpi="direwolf "
-apps_linux_ubuntu="librtlsdr-dev libliquied-dev python3-numpy python3-psutil python3-zmq python3-pyqt5 g++ libpython3-dev python3-pip cython3 libboost-all-dev swig"
+apps_linux_ubuntu="librtlsdr-dev libliquid-dev python3-numpy python3-psutil python3-zmq python3-pyqt5 g++ libpython3-dev python3-pip python3-venv cython3 libboost-all-dev swig"
 apps_linux_arch="cmake swig gnuradio gnuradio-osmosdr gnuradio-companion"
 
-pip2="Cheetah lxml matplotlib numpy scipy docutils sphinx pyrtlsdr"
-pip3="pyrtlsdr"
-# pip3="urh pyrtlsdr"
+pip3="pyrtlsdr"          # installed into ~/.virtualenvs/sdr (never `sudo pip`: PEP 668)
+# Python 2 (pip2) is gone from every supported distro.
 
-if [ $os == "Linux" ]; then
+if [ "$os" == "Linux" ]; then
 
     # DEBIAN LINUX distributions
     if [ -e /usr/bin/apt ]; then
 
-        sudo add-apt-repository ppa:gnuradio/gnuradio-releases
-        
-        sudo apt-get update
-        sudo apt-get upgrade
-        sudo apt-get install $apps_common $apps_linux_debian_common
+        # gnuradio comes from the distro now (the gnuradio-releases PPA lags new Ubuntu releases)
+        apt_refresh
+        apt_install $apps_common $apps_linux_debian_common
 
         # on RaspberryPi
-        if [ $arq == "armv6l" ] || [ $arq == "armv7l" ]; then
-            sudo apt-get install $apps_linux_rpi
+        if is_rpi_32; then
+            apt_install $apps_linux_rpi
         
             # cd ~
             # git clone --depth 1 --recursive git@github.com:F5OEO/rpitx.git
@@ -37,22 +33,22 @@ if [ $os == "Linux" ]; then
             # rm -rf rpitx
 
         else
-            sudo apt-get install $apps_linux_ubuntu
+            apt_install $apps_linux_ubuntu
         fi
 
     # ARCH LINUX distribution
     elif [ -e /usr/bin/pacman ]; then
 
         sudo pacman -Sy
-        sudo pacman -S $apps_linux_arch
+        sudo pacman -Sy --needed $apps_linux_arch
 
     fi
 
     #   Install OSMCOM drivers
 	#   ===============================================================
-	if [ ! -e /etc/udev/rules.d/rtl-sdr.rules ]; then
+	if [ ! -e /etc/udev/rules.d/rtl-sdr.rules ] && ! dpkg -s rtl-sdr >/dev/null 2>&1; then
 		cd ~
-		git clone --depth 1 --recursive git://git.osmocom.org/rtl-sdr.git
+		git clone --depth 1 --recursive https://gitea.osmocom.org/sdr/rtl-sdr.git
 		cd rtl-sdr/
 		mkdir build
 		cd build
@@ -130,7 +126,7 @@ if [ $os == "Linux" ]; then
     # inspectrum
     if [ ! -e /usr/local/bin/inspectrum ]; then 
         cd ~
-	    git clone --depth 1 --recursive git@github.com:miek/inspectrum.git
+	    git clone --depth 1 --recursive https://github.com/miek/inspectrum.git
 	    cd inspectrum
 	    mkdir build
 	    cd build
@@ -222,43 +218,16 @@ if [ $os == "Linux" ]; then
     #    rm -rf gqrx
     #fi
 
-    #sudo pip2 install $pip2
-    sudo pip3 install $pip3
+    venv_install ~/.virtualenvs/sdr $pip3
 
-elif [ $os == "Darwin" ]; then
+elif [ "$os" == "Darwin" ]; then
 
-    echo "Installing DRAW brewery dependences"
-    
-    # ON MacOX 
-    brew update
+    ensure_brew
     brew upgrade
     brew cleanup
 
-    # https://github.com/daveio/homebrew-sdrtools
-    brew install tcl-tk 
-    # brew install python --with-tcl-tk
-
-    pip2 install $pip2
-    pip3 install $pip3
-
-    brew install --build-from-source wxpython
-    # brew install --build-from-source --python wxmac
-    # brew install --build-from-source --with-icu4c boost
-
-    brew tap pothosware/homebrew-pothos
-    brew tap dholm/homebrew-sdr #other sdr apps
-    brew update
-
-    # brew install gnuradio -with-pygtk --with-wxpython 
-    brew install gnuradio
-
-    for one_thing in ${apps_common}; do
-        brew install --build-from-source --HEAD $one_thing
-    done
-
-    for one_thing in ${apps_osx}; do
-        brew install --build-from-source --HEAD $one_thing
-    done
+    brew install tcl-tk gnuradio $apps_common $apps_osx    # wxpython / dholm tap dropped: unmaintained, GNU Radio 3.10 uses Qt
+    venv_install ~/.virtualenvs/sdr $pip3
 fi
 
 #   Compile Dump1090

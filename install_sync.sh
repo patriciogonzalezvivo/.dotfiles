@@ -1,15 +1,12 @@
 #!/bin/bash
+# Syncthing. Uses the distro package (the old apt-key + apt.syncthing.net "stable" setup is deprecated).
+# For the very latest release see https://docs.syncthing.net/ (apt repo with a signed-by keyring).
+source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
-os=$(uname)
-        
-if [ $os == "Linux" ]; then
-    # Add the release PGP keys:
-    curl -s https://syncthing.net/release-key.txt | sudo apt-key add -
-
-    # Add the "stable" channel to your APT sources:
-    echo "deb https://apt.syncthing.net/ syncthing stable" | sudo tee /etc/apt/sources.list.d/syncthing.list
-
-    # Update and install syncthing:
-    sudo apt update
-    sudo apt install syncthing
+if [ "$os" == "Linux" ]; then
+    apt_refresh
+    apt_install syncthing
+elif [ "$os" == "Darwin" ]; then
+    ensure_brew
+    brew install syncthing
 fi

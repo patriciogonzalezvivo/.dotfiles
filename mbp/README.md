@@ -6,14 +6,14 @@
 1. Install git
 
 ```bash
-sudo apt-get install git-core
+xcode-select --install   # provides git
 ```
 
 2. Clone this repo at the home folder
 
 ```bash
 cd ~  
-git clone git://github.com/patriciogonzalezvivo/.dotfiles.git
+git clone https://github.com/patriciogonzalezvivo/.dotfiles.git
 cd .dotfiles
 ```
 

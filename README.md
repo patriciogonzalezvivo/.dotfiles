@@ -2,7 +2,9 @@
 ## Install with out cloning
 
 ```bash
-curl -L https://rawgit.com/patriciogonzalezvivo/.dotfiles/main/install_core.sh | bash   
+curl -fsSL https://raw.githubusercontent.com/patriciogonzalezvivo/.dotfiles/main/install_core.sh -o install_core.sh
+less install_core.sh   # read it first
+bash install_core.sh   
 ```
 
 ## Install by cloning this repo
@@ -10,14 +12,14 @@ curl -L https://rawgit.com/patriciogonzalezvivo/.dotfiles/main/install_core.sh |
 1. Install `git` 
 
 ```bash
-sudo apt-get install git-core
+sudo apt-get install git
 ```
 
 2. Clone this repo at the home folder
 
 ```bash
 cd ~  
-git clone git://github.com/patriciogonzalezvivo/.dotfiles.git
+git clone https://github.com/patriciogonzalezvivo/.dotfiles.git
 cd .dotfiles
 ```
 
@@ -59,3 +61,10 @@ cd .dotfiles
 * [MacBook Pro](doc/mac_book_pro.md)
 
 
+
+## Work vs personal separation
+
+* `.gitconfig` (tracked) defaults to the **personal** identity. Work repos (remote under an Adobe org, or under `~/work/`) automatically switch to `~/.gitconfig-work` via `includeIf`. Check with `git whoami`.
+* Never tracked, always per-machine: `~/.localrc` (secrets/work env vars, `chmod 600`), `~/.gitconfig-work`, `~/.gitconfig.local`, `~/.ssh/config`.
+* `./install_git.sh` creates the per-machine files; `ssh/config.example` is the SSH template (one key per identity).
+* Templates: `git/`, `ssh/`. Rex config: `rex/` (symlinked to `~/.config/rex`).

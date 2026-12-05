@@ -1,0 +1,9 @@
+# Linux / Raspberry Pi. install_git.sh copies this to ~/.gitconfig.local
+[credential]
+	# Plaintext `store` removed on purpose. Cache in memory for 8h; use libsecret where available:
+	#   sudo apt install libsecret-1-0 libsecret-1-dev && (build git-credential-libsecret)
+	helper = cache --timeout=28800
+[merge]
+	tool = vimdiff
+[diff]
+	tool = vimdiff

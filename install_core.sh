@@ -1,32 +1,33 @@
 #!/bin/bash
+set -u
 
 os=$(uname)
 arq=$(uname -m)
 
 apps_common="tmux mc htop vim zsh wget curl cmake pkg-config kitty mpv stow"
 apps_osx="git sshfs glslang "
-apps_linux_debian_common="git-core "
+apps_linux_debian_common="git "   # git-core is a long-deprecated alias
 apps_linux_rpi="avahi-daemon "
-apps_linux_ubuntu="exfat-fuse exfat-utils ranger mediainfo"
+apps_linux_ubuntu="exfatprogs ranger mediainfo"   # exfat-utils/exfat-fuse were removed from Ubuntu
 apps_linux_arch="git code glslang base-devel yajl "
-config_files=(.gitconfig .tmux.conf .zshrc .vimrc .Xresources .fzf.zsh )
+config_files=(.gitconfig .tmux.conf .zshrc .vimrc .Xresources .fzf.zsh )   # .gitconfig-work / .gitconfig.local / .localrc are NEVER linked: they are per-machine
 config_folders=(.vim .zsh .tmux)
-config_subfolder=(kitty nvim)
+config_subfolder=(kitty nvim rex)
 
 #   Install Applications
 #   ===============================================================
-if [ $os == "Linux" ]; then
+if [ "$os" == "Linux" ]; then
 
     # DEBIAN LINUX distributions
     if [ -e /usr/bin/apt ]; then
 
         # updata and install basics
         sudo apt-get update
-        sudo apt-get upgrade
+        sudo apt-get upgrade -y
         sudo apt-get install $apps_common $apps_linux_debian_common
 
         # on RaspberryPi
-        if [ $arq == "armv6l" ] || [ $arq == "armv7l" ]; then
+        if [ "$arq" == "armv6l" ] || [ "$arq" == "armv7l" ]; then
             sudo apt-get install $apps_linux_rpi
 
         # regular Ubuntu distro
@@ -41,11 +42,11 @@ if [ $os == "Linux" ]; then
         sudo pacman -S $apps_common $apps_linux_arch    
     fi
 
-elif [ $os == "Darwin" ]; then
+elif [ "$os" == "Darwin" ]; then
     
     # ON MacOX 
     if test ! -e "/usr/local/bin/brew"  &&  test ! -e "/opt/homebrew/bin/brew" ; then
-        ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
+        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
     fi
 
     brew update
@@ -78,21 +79,21 @@ git pull
 cd ~
 
 if [ ! -d .oh-my-zsh ]; then
-    chsh -s $(which zsh)
-    curl -L https://raw.github.com/robbyrussell/oh-my-zsh/master/tools/install.sh | sh
+    chsh -s "$(which zsh)"
+    # unattended: don't exec zsh mid-script, don't touch the shell again, keep our .zshrc
+    RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
     git clone --depth 1 https://github.com/valentinocossar/vscode.git .oh-my-zsh/custom/plugins/vscode
     git clone --depth 1 https://github.com/unixorn/fzf-zsh-plugin.git .oh-my-zsh/custom/plugins/fzf-zsh-plugin
 fi
 
-#   clean files
-for i in ${config_files[@]}; do
-    rm -f ${i}
-done
-
-#   clean folders
-for i in ${config_folders[@]}; do
-    rm -rf ${i}
-done
+# Back up anything that is a real file/dir (not already a symlink) instead of deleting it
+backup=~/.dotfiles_backup/$(date +%Y%m%d-%H%M%S)
+safe_link() {   # safe_link <target-in-dotfiles> <link-path>
+    if [ -e "$2" ] && [ ! -L "$2" ]; then
+        mkdir -p "$backup" && mv "$2" "$backup/" && echo "backed up $2 -> $backup/"
+    fi
+    ln -sfn "$1" "$2"
+}
 
 if [ ! -d .mutt ]; then
     mkdir -p .mutt/cache/headers/../bodies
@@ -102,20 +103,15 @@ if [ ! -d .mutt ]; then
     touch .mutt/aliases
 fi
 
-for i in ${config_files[@]}; do
-    echo ${i}
-    ln -s ~/.dotfiles/${i} ${i}
-done
+mkdir -p ~/.config
+for i in "${config_files[@]}";     do echo "${i}"; safe_link ~/.dotfiles/${i} ~/${i}; done
+for i in "${config_folders[@]}";   do echo "${i}"; safe_link ~/.dotfiles/${i} ~/${i}; done
+for i in "${config_subfolder[@]}"; do echo "${i}"; safe_link ~/.dotfiles/${i} ~/.config/${i}; done
 
-for i in ${config_folders[@]}; do
-    echo ${i}
-    ln -s ~/.dotfiles/${i} ${i}
-done
+# per-machine git identity / credential helper (never overwrites)
+~/.dotfiles/install_git.sh
 
-for i in ${config_subfolder[@]}; do
-    echo ${i}
-    ln -s ~/.dotfiles/${i} ~/.config/${i}
-done
+# local secrets file: exists, private, empty
+[ -e ~/.localrc ] || { umask 077; echo "# machine-local secrets/overrides. UNTRACKED." > ~/.localrc; }
 
 vim +PluginInstall +qall
-

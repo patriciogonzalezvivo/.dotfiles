@@ -1,3 +1,11 @@
 .vim/bundle/*
 .DS_Store
 themes/Matcha-*
+# per-machine / secrets — never commit
+.localrc
+.gitconfig-work
+.gitconfig.local
+.git-credentials
+*.pem
+*.key
+id_*

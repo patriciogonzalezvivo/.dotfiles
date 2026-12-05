@@ -1,0 +1,12 @@
+# macOS-only. install_git.sh copies this to ~/.gitconfig.local
+[credential]
+	helper = osxkeychain
+[merge]
+	tool = Kaleidoscope
+[diff]
+	tool = Kaleidoscope
+[mergetool "Kaleidoscope"]
+	cmd = ksdiff --merge --output \"$MERGED\" --base \"$BASE\" -- \"$LOCAL\" --snapshot \"$REMOTE\" --snapshot
+	trustexitcode = true
+[difftool "Kaleidoscope"]
+	cmd = ksdiff --partial-changeset --relative-path \"$MERGED\" -- \"$LOCAL\" \"$REMOTE\"
