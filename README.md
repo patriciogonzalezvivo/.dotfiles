@@ -31,7 +31,7 @@ cd .dotfiles
 
 ## Other install scripts
 
-* `install_tool.sh`: Install desktop apps like Inkscape, Gimp, blender, etc
+* `install_tools.sh`: Install desktop apps like Inkscape, Gimp, blender, etc
 
 * `install_net.sh`: Install basic network tools
 
@@ -40,6 +40,8 @@ cd .dotfiles
 * `install_python.sh`: Install Python with env sandboxes
 
 * `install_of.sh`: Install OpenFrameworks, my project and the addons I use the most
+
+* `install_rex.sh`: Install [Rex](https://www.superlogical.com/rex) (Linux: per-user server started at boot; macOS: link the CLI from Rex.app). See `rex/README.md` for the tailnet setup
 
 
 ## Raspberry Pi specific scripts
@@ -54,13 +56,11 @@ cd .dotfiles
 
 ## Hardware Specific documentation
 
-* [Razer Blade Stealth late 2019](doc/razer_blade_stealth_2019.md)
+* [Razer Blade Stealth late 2019](razer/README.md)
 
-* [RaspberryPi Zero controlling Celestron Telescope](doc/Rpi_zero_telescope.md)
+* [MacBook Pro](mbp/README.md)
 
-* [MacBook Pro](doc/mac_book_pro.md)
-
-
+* [RaspberryPi Zero controlling Celestron Telescope](rpi/telescope.md)
 
 ## Work vs personal separation
 

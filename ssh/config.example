@@ -23,3 +23,10 @@ Host github.com-work
     HostName github.com
     User git
     IdentityFile ~/.ssh/id_ed25519_work
+
+# Another machine of yours (e.g. a personal Linux laptop). Use a dedicated key per machine, never the work key:
+#   ssh-keygen -t ed25519 -a 100 -C "<this-machine>-to-blade" -f ~/.ssh/id_ed25519_blade && ssh-copy-id -i ~/.ssh/id_ed25519_blade.pub <user>@<ip-or-name>
+# Host blade
+#     HostName blade.local
+#     User <user>
+#     IdentityFile ~/.ssh/id_ed25519_blade
