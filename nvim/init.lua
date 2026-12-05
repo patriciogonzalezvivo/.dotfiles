@@ -16,6 +16,10 @@ if not vim.loop.fs_stat(lazypath) then
   require("core.bootstrap").lazy(lazypath)
 end
 
+if not vim.loop.fs_stat(vim.g.base46_cache .. "defaults") then
+  require("core.bootstrap").base46()
+end
+
 dofile(vim.g.base46_cache .. "defaults")
 vim.opt.rtp:prepend(lazypath)
 require "plugins"
