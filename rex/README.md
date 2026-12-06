@@ -22,7 +22,7 @@ rex server install --label blade ssh://blade   # installs Rex on the remote over
 Run this ON each machine you want reachable (it only works against the local server):
 
 ```bash
-REX_TAILNET=blade ./install_rex.sh       # = rex server tailscale on + rename; prints a sign-in link
+REX_TAILNET=blade ./install_rex.sh       # = rex server tailscale on --hostname blade; on Linux also a systemd drop-in + rex.service enabled, so it comes back after a reboot. Prints a sign-in link
 ```
 
 Requirements: the tailnet needs **HTTPS Certificates** enabled (https://login.tailscale.com/admin/dns), and the *client* machine needs a real Tailscale client (`brew install tailscale` / `tailscale up`) to resolve `*.ts.net` and route to it. Rex's embedded node only serves; it gives the machine no tailnet route.
