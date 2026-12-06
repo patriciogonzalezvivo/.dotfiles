@@ -9,3 +9,6 @@ themes/Matcha-*
 *.pem
 *.key
 id_*
+
+# netrw history, per machine
+.vim/.netrwhist
