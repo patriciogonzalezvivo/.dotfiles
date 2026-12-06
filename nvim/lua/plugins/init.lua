@@ -69,6 +69,9 @@ local default_plugins = {
 
   {
     "nvim-treesitter/nvim-treesitter",
+    -- the default branch (main) dropped the `nvim-treesitter.configs` module this config uses;
+    -- master is the frozen legacy branch that still has it. Without this a fresh install errors out.
+    branch = "master",
     event = { "BufReadPost", "BufNewFile" },
     cmd = { "TSInstall", "TSBufEnable", "TSBufDisable", "TSModuleInfo" },
     build = ":TSUpdate",
