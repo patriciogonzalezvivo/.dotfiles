@@ -64,7 +64,8 @@ fi
 
 if [ ! -d ~/.fzf ]; then
     git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
-    ~/.fzf/install
+    # non-interactive; shell rc is already managed by this repo
+    ~/.fzf/install --all --no-update-rc </dev/null
 fi
 
 #   update files and submodules
@@ -79,7 +80,8 @@ git pull
 cd ~
 
 if [ ! -d .oh-my-zsh ]; then
-    chsh -s "$(which zsh)"
+    # needs a password/tty: don't let a failure stop the rest of the install
+    [ "$(basename "${SHELL:-}")" = "zsh" ] || chsh -s "$(which zsh)" </dev/tty || echo "NOTE: run 'chsh -s $(which zsh)' manually"
     # unattended: don't exec zsh mid-script, don't touch the shell again, keep our .zshrc
     RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
     git clone --depth 1 https://github.com/valentinocossar/vscode.git .oh-my-zsh/custom/plugins/vscode
@@ -114,4 +116,9 @@ for i in "${config_subfolder[@]}"; do echo "${i}"; safe_link ~/.dotfiles/${i} ~/
 # local secrets file: exists, private, empty
 [ -e ~/.localrc ] || { umask 077; echo "# machine-local secrets/overrides. UNTRACKED." > ~/.localrc; }
 
-vim +PluginInstall +qall
+# Vundle needs a terminal (and the colorscheme error in a fresh .vimrc waits for ENTER)
+if [ -t 0 ] && [ -t 1 ]; then
+    vim +PluginInstall +qall
+else
+    printf '\n\n\n' | script -qec "vim +PluginInstall +qall" /dev/null >/dev/null 2>&1
+fi
