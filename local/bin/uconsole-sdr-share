@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Share the AIO v2 RTL-SDR over the network (uConsole).
+#   uconsole-sdr-share start rtl_tcp [port]   default 1234
+#   uconsole-sdr-share start sdrpp   [port]   default 5259 (SDR++ server mode)
+#   uconsole-sdr-share stop | status
+# Env: SDR_ADDR (listen address, default 0.0.0.0), SDR_OPTS (extra rtl_tcp flags),
+#      SDRPP_PASSWORD (optional SDR++ server password)
+set -u
+state="${XDG_RUNTIME_DIR:-/tmp}/uconsole-sdr-share"
+addr="${SDR_ADDR:-0.0.0.0}"
+
+power_on() {
+    command -v aiov2_ctl >/dev/null 2>&1 && aiov2_ctl SDR on >/dev/null 2>&1
+    for _ in $(seq 1 10); do
+        lsusb 2>/dev/null | grep -qi '0bda:2838' && return 0
+        sleep 1
+    done
+    echo "RTL-SDR not found on USB" >&2
+    return 1
+}
+
+stop() {
+    [ -f "$state" ] || { echo "not running"; return 0; }
+    read -r pid mode port < "$state"
+    kill "$pid" 2>/dev/null
+    for _ in $(seq 1 10); do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
+    kill -9 "$pid" 2>/dev/null
+    rm -f "$state"
+    echo "stopped $mode (port $port)"
+}
+
+status() {
+    if [ -f "$state" ] && read -r pid mode port < "$state" && kill -0 "$pid" 2>/dev/null; then
+        echo "running: $mode on $addr:$port (pid $pid)"
+        hostname -I 2>/dev/null | tr ' ' '\n' | grep . | sed "s/^/  connect to: &/; s/\$/:$port/"
+    else
+        rm -f "$state"
+        echo "stopped"
+    fi
+}
+
+start() {
+    mode="${1:-rtl_tcp}"; port="${2:-}"
+    status | grep -q '^running' && { echo "already running; stop first" >&2; exit 1; }
+    # A local app holding the dongle would make the server fail
+    pkill -x sdrpp 2>/dev/null; pkill -x gqrx 2>/dev/null; pkill -x rtl_tcp 2>/dev/null
+    sleep 1
+    power_on || exit 1
+    case "$mode" in
+        rtl_tcp)
+            port="${port:-1234}"
+            # shellcheck disable=SC2086
+            nohup rtl_tcp -a "$addr" -p "$port" ${SDR_OPTS:-} >"${state}.log" 2>&1 &
+            ;;
+        sdrpp)
+            port="${port:-5259}"
+            args=(--server -a "$addr" -p "$port" --autostart)
+            [ -n "${SDRPP_PASSWORD:-}" ] && args+=(--password "$SDRPP_PASSWORD")
+            nohup sdrpp "${args[@]}" >"${state}.log" 2>&1 &
+            ;;
+        *) echo "mode must be rtl_tcp or sdrpp" >&2; exit 1 ;;
+    esac
+    echo "$! $mode $port" > "$state"
+    sleep 2
+    status
+}
+
+case "${1:-status}" in
+    start) shift; start "$@" ;;
+    stop) stop ;;
+    status) status ;;
+    *) sed -n '2,7p' "$0"; exit 1 ;;
+esac

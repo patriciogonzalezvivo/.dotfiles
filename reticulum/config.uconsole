@@ -1,0 +1,36 @@
+# Reticulum config for the uConsole (installed to ~/.reticulum/config by install_ham.sh)
+[reticulum]
+  enable_transport = False
+  share_instance = Yes
+  shared_instance_port = 37428
+  instance_control_port = 37429
+  panic_on_interface_error = No
+
+[logging]
+  loglevel = 4
+
+[interfaces]
+
+  # Peers on the same LAN find each other automatically
+  [[Default Interface]]
+    type = AutoInterface
+    enabled = yes
+
+  # Other machines (e.g. Blade over the tailnet) connect here:
+  #   TCPClientInterface, target_host = <uconsole tailnet IP>, target_port = 4242
+  [[TCP Server]]
+    type = TCPServerInterface
+    enabled = yes
+    listen_ip = 0.0.0.0
+    listen_port = 4242
+
+  # External USB RNode (managed by: uconsole-lora rnode). US 915 MHz settings.
+  [[RNode LoRa]]
+    type = RNodeInterface
+    enabled = no
+    port = /dev/ttyUSB0
+    frequency = 915000000
+    bandwidth = 125000
+    txpower = 17
+    spreadingfactor = 8
+    codingrate = 5

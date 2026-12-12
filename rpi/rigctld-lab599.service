@@ -1,0 +1,11 @@
+[Unit]
+Description=hamlib rigctld for the Lab599 TX-500 (Digirig CAT)
+ConditionPathExists=/dev/digirig
+After=dev-digirig.device
+
+[Service]
+User=@USER@
+Group=dialout
+ExecStart=/usr/bin/rigctld -m 2050 -r /dev/digirig -s 9600 -C rts_state=OFF,dtr_state=OFF -t 4532 -T 0.0.0.0
+Restart=on-failure
+RestartSec=5

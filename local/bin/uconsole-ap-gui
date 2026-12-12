@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Starlink hotspot switch: toggles the uconsole-ap NetworkManager profile and shows live traffic."""
+import os
+import subprocess
+import threading
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import GLib, Gtk  # noqa: E402
+
+CON = "uconsole-ap"
+
+
+def nmcli(*args):
+    r = subprocess.run(["nmcli", *args], capture_output=True, text=True)
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def hotspot_active():
+    _, out = nmcli("-t", "-f", "NAME", "connection", "show", "--active")
+    return CON in out.splitlines()
+
+
+def active_ifaces():
+    _, out = nmcli("-t", "-f", "DEVICE,TYPE,STATE", "device")
+    return [l.split(":")[0] for l in out.splitlines() if l.endswith(":connected") and not l.startswith("lo")]
+
+
+def counters(iface):
+    try:
+        base = f"/sys/class/net/{iface}/statistics/"
+        return int(open(base + "rx_bytes").read()), int(open(base + "tx_bytes").read())
+    except OSError:
+        return 0, 0
+
+
+def human(bps):
+    for unit in ("B/s", "KB/s", "MB/s"):
+        if bps < 1024:
+            return f"{bps:.0f} {unit}"
+        bps /= 1024
+    return f"{bps:.1f} GB/s"
+
+
+class App(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Starlink Hotspot")
+        self.set_icon_name("network-wireless-hotspot")
+        self.set_border_width(12)
+        self.set_default_size(360, 220)
+        self.last = {}
+        self.busy = False
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.add(box)
+
+        row = Gtk.Box(spacing=12)
+        label = Gtk.Label(label="Hotspot (uconsole-ap)", xalign=0)
+        self.switch = Gtk.Switch(active=hotspot_active())
+        self.switch.connect("state-set", self.on_toggle)
+        row.pack_start(label, True, True, 0)
+        row.pack_end(self.switch, False, False, 0)
+        box.pack_start(row, False, False, 0)
+
+        self.status = Gtk.Label(xalign=0)
+        self.status.set_line_wrap(True)
+        box.pack_start(self.status, False, False, 0)
+
+        self.traffic = Gtk.Label(xalign=0)
+        self.traffic.set_selectable(True)
+        box.pack_start(self.traffic, True, True, 0)
+
+        note = Gtk.Label(
+            label="Wi-Fi is an access point while this is on, so saved Wi-Fi disconnects. "
+            "Uplink must come from Ethernet.",
+            xalign=0,
+        )
+        note.set_line_wrap(True)
+        box.pack_end(note, False, False, 0)
+
+        self.refresh()
+        GLib.timeout_add_seconds(1, self.refresh)
+
+    def on_toggle(self, switch, state):
+        if self.busy or state == hotspot_active():
+            return False
+        self.busy = True
+        self.status.set_text("Starting hotspot..." if state else "Stopping hotspot...")
+        threading.Thread(target=self.run_toggle, args=(state,), daemon=True).start()
+        return True  # state is set once the command finishes
+
+    def run_toggle(self, state):
+        code, out = nmcli("connection", "up" if state else "down", CON)
+        GLib.idle_add(self.toggle_done, state, code, out)
+
+    def toggle_done(self, state, code, out):
+        self.busy = False
+        self.switch.set_state(hotspot_active())
+        self.switch.set_active(hotspot_active())
+        if code != 0:
+            self.status.set_text(f"Failed: {out}")
+        return False
+
+    def refresh(self):
+        if not self.busy:
+            on = hotspot_active()
+            self.switch.set_state(on)
+            if self.switch.get_active() != on:
+                self.switch.handler_block_by_func(self.on_toggle)
+                self.switch.set_active(on)
+                self.switch.handler_unblock_by_func(self.on_toggle)
+            if not self.status.get_text().startswith("Failed"):
+                self.status.set_text("Sharing the connection" if on else "Off")
+        lines = []
+        for iface in active_ifaces():
+            rx, tx = counters(iface)
+            prev = self.last.get(iface)
+            if prev:
+                lines.append(f"{iface}   ↓ {human(rx - prev[0])}   ↑ {human(tx - prev[1])}")
+            self.last[iface] = (rx, tx)
+        self.traffic.set_text("\n".join(lines))
+        return True
+
+
+if __name__ == "__main__":
+    win = App()
+    win.connect("destroy", Gtk.main_quit)
+    win.show_all()
+    Gtk.main()

@@ -1,0 +1,2 @@
+# Digirig (CP2102N CAT port): stable name, keep ModemManager away, start rigctld when plugged in
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="digirig", ENV{ID_MM_DEVICE_IGNORE}="1", TAG+="systemd", ENV{SYSTEMD_WANTS}="rigctld-lab599.service"

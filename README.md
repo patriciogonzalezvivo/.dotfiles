@@ -37,6 +37,8 @@ cd .dotfiles
 
 * `install_sdr.sh`: Software Define Radio apps
 
+* `install_ham.sh`: Portable comms station (HF/FT8, Meshtastic, ADS-B, AIS, GOES, GPS, Starlink hotspot) for the uConsole + AIO v2
+
 * `install_python.sh`: Install Python with env sandboxes
 
 * `install_of.sh`: Install OpenFrameworks, my project and the addons I use the most

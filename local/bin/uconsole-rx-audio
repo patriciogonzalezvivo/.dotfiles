@@ -1,0 +1,13 @@
+#!/bin/bash
+# Play the radio's receive audio (Digirig) on the uConsole speaker: uconsole-rx-audio on|off|status
+SRC=$(pactl list short sources | awk '/USB_PnP_Sound_Device.*input|USB_PnP_Sound_Device.*mono/ {print $2; exit}')
+SINK=$(pactl list short sinks | awk '/bcm2835_audio/ {print $2; exit}')
+mods() { pactl list short modules | awk '/module-loopback.*'"${SRC:-x}"'/ {print $1}'; }
+case "${1:-status}" in
+  on)  [ -z "$SRC" ] && { echo "Digirig audio not found"; exit 1; }
+       [ -n "$(mods)" ] || pactl load-module module-loopback source="$SRC" sink="$SINK" latency_msec=80 >/dev/null
+       pactl set-sink-mute "$SINK" 0; echo "radio audio -> speaker" ;;
+  off) for m in $(mods); do pactl unload-module "$m"; done; echo off ;;
+  status) [ -n "$(mods)" ] && echo on || echo off ;;
+  *) echo "usage: uconsole-rx-audio on|off|status"; exit 1 ;;
+esac

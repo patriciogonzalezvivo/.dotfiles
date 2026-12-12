@@ -1,0 +1,12 @@
+[Unit]
+Description=Reticulum Network Stack daemon
+After=network-online.target
+
+[Service]
+User=@USER@
+ExecStart=@HOME@/.local/bin/rnsd --service
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

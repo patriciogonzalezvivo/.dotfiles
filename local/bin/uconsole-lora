@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Control the AIO v2 LoRa radio (uConsole). Only one stack can use it at a time.
+#   uconsole-lora meshtastic   power LoRa, run meshtasticd
+#   uconsole-lora meshcore     power LoRa, open the MeshCore console
+#   uconsole-lora rnode        onboard radio off, enable the external USB RNode in Reticulum
+#   uconsole-lora off          stop everything, power LoRa off
+#   uconsole-lora status
+# Env: MESH_REGION (Meshtastic region, default US), RNODE_PORT (serial port of the RNode)
+set -u
+export PATH="$HOME/.local/bin:$PATH"
+
+stop_meshtastic() { sudo systemctl stop meshtasticd; }
+stop_meshcore() { pkill -f meshcore-console 2>/dev/null; }
+
+wait_gone() {
+    for _ in $(seq 1 10); do pgrep -f "$1" >/dev/null || return 0; sleep 0.5; done
+}
+
+lora_power() {
+    aiov2_ctl LORA "$1" >/dev/null 2>&1
+}
+
+# Enable/disable the [[RNode LoRa]] interface in the Reticulum config and restart rnsd
+rnode_iface() {
+    cfg="$HOME/.reticulum/config"
+    [ -f "$cfg" ] || return 0
+    awk -v val="$1" -v port="${RNODE_PORT:-}" '
+        /^[ \t]*\[\[/ { inb = ($0 ~ /RNode LoRa/) }
+        inb && /^[ \t]*enabled[ \t]*=/ { sub(/=.*/, "= " val) }
+        inb && port != "" && /^[ \t]*port[ \t]*=/ { sub(/=.*/, "= " port) }
+        { print }' "$cfg" > "$cfg.tmp" && mv "$cfg.tmp" "$cfg"
+    sudo systemctl restart rnsd 2>/dev/null
+}
+
+start_mode() {
+    case "$1" in
+        rnode)
+            stop_meshtastic; stop_meshcore; wait_gone meshtasticd; wait_gone meshcore-console
+            lora_power off
+            if ls /dev/ttyUSB* >/dev/null 2>&1 || [ -n "${RNODE_PORT:-}" ]; then
+                rnode_iface yes
+            else
+                echo "No USB RNode found (set RNODE_PORT if it is on a ttyACM port)" >&2
+            fi
+            ;;
+        meshtastic)
+            stop_meshcore; wait_gone meshcore-console
+            lora_power on; sleep 2
+            sudo systemctl start meshtasticd
+            for _ in $(seq 1 15); do
+                meshtastic --host localhost --info >/dev/null 2>&1 && break
+                sleep 1
+            done
+            meshtastic --host localhost --get lora.region 2>/dev/null | grep -q 'UNSET' \
+                && meshtastic --host localhost --set lora.region "${MESH_REGION:-US}" >/dev/null 2>&1
+            ;;
+        meshcore)
+            # aiov2_ctl starts meshtasticd whenever LoRa is powered on, so stop it afterwards
+            lora_power on; sleep 2
+            stop_meshtastic; wait_gone meshtasticd
+            export DISPLAY="${DISPLAY:-:0}" XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+            export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"
+            nohup meshcore-console >/dev/null 2>&1 &
+            ;;
+    esac
+    status
+}
+
+off() {
+    stop_meshtastic; stop_meshcore
+    wait_gone meshtasticd; wait_gone meshcore-console
+    lora_power off
+    rnode_iface no
+    status
+}
+
+status() {
+    lora=$(aiov2_ctl --status 2>/dev/null | awk '/^LORA/ {print $NF}')
+    mt=$(systemctl is-active meshtasticd 2>/dev/null)
+    mc=stopped; pgrep -f meshcore-console >/dev/null && mc=running
+    rn=$(systemctl is-active rnsd 2>/dev/null)
+    echo "LoRa power: ${lora:-?} | meshtasticd: $mt | meshcore-console: $mc | rnsd: $rn"
+}
+
+case "${1:-status}" in
+    meshtastic|meshcore|rnode) start_mode "$1" ;;
+    off) off ;;
+    status) status ;;
+    *) echo "usage: uconsole-lora meshtastic|meshcore|rnode|off|status" >&2; exit 1 ;;
+esac

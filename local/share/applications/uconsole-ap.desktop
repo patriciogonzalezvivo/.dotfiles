@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Starlink Hotspot
+Comment=Turn the uconsole-ap hotspot on/off and watch traffic
+Exec=uconsole-ap-gui
+Icon=network-wireless-hotspot
+Terminal=false
+Categories=Network;

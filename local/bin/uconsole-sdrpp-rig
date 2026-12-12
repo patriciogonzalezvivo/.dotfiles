@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Add the Rigctl Client and Scanner modules to SDR++ and point the client at rigctld (127.0.0.1:4532).
+Close SDR++ first; safe to run repeatedly."""
+import json, os, subprocess, sys
+if subprocess.run(['pgrep', '-x', 'sdrpp'], capture_output=True).returncode == 0:
+    sys.exit('Close SDR++ first.')
+for name in ('sdrpp-brown', 'sdrpp'):   # the uConsole build is the "brown" fork
+    d = os.path.expanduser('~/.config/%s/' % name)
+    if not os.path.exists(d + 'config.json'):
+        continue
+    c = json.load(open(d + 'config.json'))
+    c['moduleInstances'].update({'Rigctl Client': {'enabled': True, 'module': 'rigctl_client'},
+                                 'Scanner': {'enabled': True, 'module': 'scanner'}})
+    names = [m and m['name'] for m in c['menuElements']]
+    for nm in ('Scanner', 'Rigctl Client'):
+        if nm not in names:
+            c['menuElements'].insert(names.index('Frequency Manager') + 1, {'name': nm, 'open': True})
+    json.dump(c, open(d + 'config.json', 'w'), indent=4)
+    json.dump({'host': '127.0.0.1', 'port': 4532}, open(d + 'rigctl_client_config.json', 'w'), indent=4)
+    print('ok', d)
