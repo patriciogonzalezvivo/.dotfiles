@@ -29,7 +29,17 @@ cd .dotfiles
 ./install_core.sh
 ```
 
+## Make a new Linux machine match blade
+
+```bash
+./install_machine.sh <hostname>   # core config + git + dev tools + Rex (<host>) + Tailscale (<host>-ts) + GNOME
+```
+
+Per-script details are below. Hardware-specific installers (SDR, ham, GPU) are never part of it.
+
 ## Other install scripts
+
+* `install_dev.sh`: baseline CLI/dev toolchain (compilers, ripgrep, jq, Go, Rust, pipx, neovim...) shared by all my Linux machines
 
 * `install_tools.sh`: Install desktop apps like Inkscape, Gimp, blender, etc
 
@@ -45,6 +55,9 @@ cd .dotfiles
 
 * `install_rex.sh`: Install [Rex](https://www.superlogical.com/rex) (Linux: per-user server started at boot; macOS: link the CLI from Rex.app). See `rex/README.md` for the tailnet setup
 
+* `install_tailscale.sh`: system Tailscale node `<hostname>-ts` (+ sshd) so my Linux machines can SSH to each other. Pair with `REX_TAILNET=<hostname> ./install_rex.sh` for the Rex node
+
+* `install_gnome.sh`: load blade's GNOME settings and hotkeys (`gnome/blade.dconf`) on zenbook / stealth
 
 ## Raspberry Pi specific scripts
 
