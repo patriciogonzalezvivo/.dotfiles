@@ -30,7 +30,7 @@ Personal dotfiles and machine installers for macOS (`mac`) and my Linux machines
 | `install_power.sh` | NVIDIA laptops: runtime PM off + nvidia suspend/resume services |
 | `install_machine.sh <host>` | core + git + dev + Rex + Tailscale + GNOME + power |
 | `install_ham.sh` | comms station tools; on uConsole/Pi calls `install_uconsole.sh` |
-| `install_uconsole.sh` | uConsole + AIO v2: GPS, LoRa, MeshCore, hotspot, Reticulum, Digirig |
+| `install_uconsole.sh` | uConsole + AIO v2: GPS, LoRa, MeshCore, hotspot, Reticulum, Digirig/TX-500 (docs: `docs/uconsole-radio.md`) |
 | `install_gpsd.sh`, `install_sdr.sh`, `install_net.sh`, `install_tools.sh`, `install_python.sh`, `install_of.sh`, `install_sync.sh` | single-purpose installers, see README |
 
 ## Machines

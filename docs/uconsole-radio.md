@@ -22,3 +22,17 @@ Installed by `install_ham.sh` (uConsole/Raspberry Pi only).
 `Rig=None`, `CATNetworkPort=` (empty), `MyGrid=` (empty), `MyCall=` (empty), PTT = VOX,
 audio in = Digirig (USB PnP Sound Device), audio out = built-in speaker.
 Backups: `~/.config/JS8Call.ini.bak-*` on the device.
+
+## uconsole-* commands (installed to `~/.local/bin` by `install_uconsole.sh`)
+| Command | What it does |
+|---|---|
+| `uconsole-lora meshtastic\|meshcore\|rnode\|off\|status` | Powers the AIO v2 LoRa radio and runs the chosen service/GUI |
+| `uconsole-sdr-share start rtl_tcp\|sdrpp [port]` / `stop` / `status` | Shares the SDR over the network (rtl_tcp 1234, SDR++ server 5259) |
+| `uconsole-ap-gui` | GTK on/off switch for the Starlink/Wi-Fi hotspot (`uconsole-ap` profile) |
+| `uconsole-gps-watch` | Runs gpsd only while the AIO v2 GPS is powered (service `uconsole-gps-watch`) |
+| `uconsole-rx-audio on\|off\|status` | Plays the Digirig receive audio on the speaker |
+| `uconsole-cw [-w WPM] [-t HZ] [-v]` | Decodes CW audio from the Digirig to text (close other audio apps first) |
+| `uconsole-sdrpp-rig` | Adds Rigctl Client + Scanner to SDR++ (close SDR++ first); then click **Start** in the Rigctl Client panel |
+| `uconsole-js8call-setup [--grid FM05] [--call CALL]` | Points JS8Call at `rigctld` `localhost:4532`; close JS8Call first; backs up `~/.config/JS8Call.ini` |
+
+Rerun `install_uconsole.sh` (or `install_ham.sh`, which calls it) to reinstall all of them.

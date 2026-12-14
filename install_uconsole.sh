@@ -48,6 +48,7 @@ if [ "$platform" == "uconsole" ] || [ "$platform" == "rpi" ]; then
     install -m 755 "$here/local/bin/uconsole-cw" ~/.local/bin/uconsole-cw
     install -m 755 "$here/local/bin/uconsole-rx-audio" ~/.local/bin/uconsole-rx-audio
     install -m 755 "$here/local/bin/uconsole-sdrpp-rig" ~/.local/bin/uconsole-sdrpp-rig
+    install -m 755 "$here/local/bin/uconsole-js8call-setup" ~/.local/bin/uconsole-js8call-setup
     # Reticulum: nomadnet (pulls rns/lxmf), config and boot-time rnsd
     pipx install nomadnet >/dev/null 2>&1 || true
     pipx install rns >/dev/null 2>&1 || true
@@ -60,6 +61,7 @@ if [ "$platform" == "uconsole" ] || [ "$platform" == "rpi" ]; then
     install -m 644 "$here/local/share/applications/uconsole-ap.desktop" ~/.local/share/applications/uconsole-ap.desktop
 
     ~/.local/bin/uconsole-sdrpp-rig || true   # SDR++ Rigctl Client + Scanner modules
+    ~/.local/bin/uconsole-js8call-setup || true   # JS8Call -> rigctld (needs JS8Call run once, and closed)
 
     # Lab599 TX-500 via Digirig: /dev/digirig + rigctld on 127.0.0.1:4532 when plugged in
     sudo install -m 644 "$here/rpi/99-digirig.rules" /etc/udev/rules.d/99-digirig.rules
