@@ -47,10 +47,10 @@ Per-script details are below. Hardware-specific installers (SDR, ham, GPU) are n
 
 * `install_sdr.sh`: Software Define Radio apps
 
-* `install_ham.sh`: Portable comms station (HF/FT8, Meshtastic, ADS-B, AIS, GOES, GPS, Starlink hotspot) for the uConsole + AIO v2. On the uConsole it calls `install_uconsole.sh` (radio scripts and settings: `docs/uconsole-radio.md`)
-* `install_js8spotter.sh`: JS8Spotter (JS8Call companion, cloned to `~/.local/share/js8spotter`, launcher `js8spotter`); installed by `install_uconsole.sh`
-* `install_qrz.sh`: `qrz` QRZ.com lookup CLI built from source with Conan (no arm64 release, 30+ min on a CM4); `WITH_QRZ=1 ./install_uconsole.sh` or run it directly
-* `install_uconsole.sh`: uConsole-only setup: AIO v2 GPS off at boot with gpsd started only while it is powered (`uconsole-gps-watch`), LoRa SPI, MeshCore, hotspot, Reticulum, Digirig/TX-500
+* `install_ham.sh`: Portable comms station (HF/FT8, Meshtastic, ADS-B, AIS, GOES, GPS, Starlink hotspot) for the uConsole + AIO v2. On the uConsole it calls `uconsole/install_uconsole.sh` (radio scripts and settings: `docs/uconsole-radio.md`)
+* `uconsole/install_js8spotter.sh`: JS8Spotter (JS8Call companion, cloned to `~/.local/share/js8spotter`, launcher `js8spotter`); installed by `uconsole/install_uconsole.sh`
+* `uconsole/install_qrz.sh`: `qrz` QRZ.com lookup CLI built from source with Conan (no arm64 release, 30+ min on a CM4); `WITH_QRZ=1 uconsole/install_uconsole.sh` or run it directly
+* `uconsole/install_uconsole.sh`: uConsole-only setup: AIO v2 GPS off at boot with gpsd started only while it is powered (`uconsole-gps-watch`), LoRa SPI, MeshCore, hotspot, Reticulum, Digirig/TX-500
 
 * `install_python.sh`: Install Python with env sandboxes
 

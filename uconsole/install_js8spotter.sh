@@ -1,7 +1,8 @@
 #!/bin/bash
 # JS8Spotter (https://github.com/DanDawson/js8spotter): search-term traffic scanner companion for JS8Call (Python/tkinter).
 # Cloned to ~/.local/share/js8spotter (its database lives there), launcher: ~/.local/bin/js8spotter.
-source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
+here="$(dirname "$here")"   # repo root (common.sh sets it to this directory)
 
 [ "$os" == "Linux" ] && [ -e /usr/bin/apt ] || { echo "Debian/Ubuntu/Raspberry Pi OS only"; exit 1; }
 

@@ -3,7 +3,8 @@
 #   AIO v2 GPS (off at boot, gpsd only while powered), LoRa SPI + MeshCore, Starlink hotspot, Reticulum, Digirig/TX-500.
 # On a plain Raspberry Pi only the platform-neutral parts (hotspot, Reticulum, Digirig) are installed.
 # Needs gpsd and pipx: run install_ham.sh (which calls this) or install_gpsd.sh first.
-source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
+here="$(dirname "$here")"   # repo root (common.sh sets it to this directory)
 
 [ "$platform" == "uconsole" ] || [ "$platform" == "rpi" ] || { echo "uConsole / Raspberry Pi only" >&2; exit 1; }
 
@@ -74,9 +75,9 @@ if [ "$platform" == "uconsole" ] || [ "$platform" == "rpi" ]; then
             && sudo apt-get install -y "/tmp/$gt_deb" || echo "GridTracker: install failed"
     fi
 
-    "$here/install_js8spotter.sh" || echo "JS8Spotter: install failed"
-    # qrz is built from source (30+ min on a CM4): run ./install_qrz.sh yourself, here it only runs when asked
-    [ -n "$WITH_QRZ" ] && { "$here/install_qrz.sh" || echo "qrz: install failed"; }
+    "$here/uconsole/install_js8spotter.sh" || echo "JS8Spotter: install failed"
+    # qrz is built from source (30+ min on a CM4): run uconsole/install_qrz.sh yourself, here it only runs when asked
+    [ -n "$WITH_QRZ" ] && { "$here/uconsole/install_qrz.sh" || echo "qrz: install failed"; }
 
     # Lab599 TX-500 via Digirig: /dev/digirig + rigctld on 127.0.0.1:4532 when plugged in
     sudo install -m 644 "$here/rpi/99-digirig.rules" /etc/udev/rules.d/99-digirig.rules

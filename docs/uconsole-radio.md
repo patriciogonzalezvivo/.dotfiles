@@ -23,7 +23,7 @@ Installed by `install_ham.sh` (uConsole/Raspberry Pi only).
 audio in = Digirig (USB PnP Sound Device), audio out = built-in speaker.
 Backups: `~/.config/JS8Call.ini.bak-*` on the device.
 
-## uconsole-* commands (installed to `~/.local/bin` by `install_uconsole.sh`)
+## uconsole-* commands (installed to `~/.local/bin` by `uconsole/install_uconsole.sh`)
 | Command | What it does |
 |---|---|
 | `uconsole-lora meshtastic\|meshcore\|rnode\|off\|status` | Powers the AIO v2 LoRa radio and runs the chosen service/GUI |
@@ -37,6 +37,6 @@ Backups: `~/.config/JS8Call.ini.bak-*` on the device.
 | `uconsole-js8 [--calls]` | Listen-only console view of JS8Call through its TCP API (port 2442): received text, directed messages, spots. JS8Call must be running |
 | `uconsole-js8map [--home FM05] [--port 8088]` | Leaflet map of heard JS8Call stations at `http://localhost:8088` (needs internet for tiles; stations show once their grid is known); data in `~/.local/share/uconsole-js8map/` |
 
-**GridTracker 2** (arm64 .deb, ~150 MB, installed by `install_uconsole.sh`) is the full-featured alternative. Its JS8Call support targets the *JS8Call-Improved* fork through the WSJT-X UDP server; the Debian JS8Call 2.2.0 may not work with it, so `uconsole-js8map` is the dependable option.
+**GridTracker 2** (arm64 .deb, ~150 MB, installed by `uconsole/install_uconsole.sh`) is the full-featured alternative. Its JS8Call support targets the *JS8Call-Improved* fork through the WSJT-X UDP server; the Debian JS8Call 2.2.0 may not work with it, so `uconsole-js8map` is the dependable option.
 
-Rerun `install_uconsole.sh` (or `install_ham.sh`, which calls it) to reinstall all of them.
+Rerun `uconsole/install_uconsole.sh` (or `install_ham.sh`, which calls it) to reinstall all of them.

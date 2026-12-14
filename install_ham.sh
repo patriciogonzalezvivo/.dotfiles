@@ -64,7 +64,7 @@ install_meshtastic
 #   GPS: gpsd (+ chrony time sync)
 #   ===============================================================
 bash "$here/install_gpsd.sh"
-# uConsole / Raspberry Pi specifics (AIO v2 GPS + LoRa, hotspot, Reticulum, Digirig): see install_uconsole.sh
+# uConsole / Raspberry Pi specifics (AIO v2 GPS + LoRa, hotspot, Reticulum, Digirig): see uconsole/install_uconsole.sh
 
 #   ADS-B: readsb decoder + tar1090 map (http://<host>/tar1090)
 #   ===============================================================
@@ -92,7 +92,7 @@ if ! command -v goesrecv >/dev/null 2>&1; then
 fi
 
 if [ "$platform" == "uconsole" ] || [ "$platform" == "rpi" ]; then
-    bash "$here/install_uconsole.sh"
+    bash "$here/uconsole/install_uconsole.sh"
 fi
 
 echo

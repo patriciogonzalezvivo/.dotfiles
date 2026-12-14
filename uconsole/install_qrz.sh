@@ -2,7 +2,8 @@
 # qrz: command line QRZ.com XML client (https://github.com/rruchte/qrzclient).
 # Upstream only ships x86_64 binaries, so on other machines (uConsole is aarch64) it is built from source with Conan.
 # That builds OpenSSL and Poco: expect 30+ minutes on a Raspberry Pi CM4. Installs ~/.local/bin/qrz; skipped if already present.
-source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
+here="$(dirname "$here")"   # repo root (common.sh sets it to this directory)
 
 [ "$os" == "Linux" ] && [ -e /usr/bin/apt ] || { echo "Debian/Ubuntu/Raspberry Pi OS only"; exit 1; }
 [ -x ~/.local/bin/qrz ] && [ -z "$QRZ_REBUILD" ] && { echo "qrz already installed (QRZ_REBUILD=1 to rebuild)"; exit 0; }
