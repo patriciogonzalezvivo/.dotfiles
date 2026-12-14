@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # uConsole AIO v2: the GPS module is off at boot (GPIO27 low) and gpsd stays stopped.
 # Whenever the GPS is powered on (aiov2_ctl GPS on, the aiov2_ctl GUI, ...) start gpsd; stop it when powered off.
-# Runs as a system service (rpi/uconsole-gps-watch.service).
+# Runs as a system service (uconsole/uconsole-gps-watch.service).
 set -u
 GPS_GPIO=27
 INTERVAL=2

@@ -4,12 +4,12 @@ Installed by `install_ham.sh` (uConsole/Raspberry Pi only).
 
 | Piece | File | Notes |
 |---|---|---|
-| Stable CAT port | `rpi/99-digirig.rules` | `/dev/digirig`, ModemManager ignored, starts rigctld on plug-in |
-| Rig control | `rpi/rigctld-lab599.service` | Hamlib 2050, 9600 baud, `localhost:4532` (bound to all interfaces), RTS/DTR held low |
-| SDR++ <-> radio | `local/bin/uconsole-sdrpp-rig` | Adds Rigctl Client + Scanner to `~/.config/sdrpp-brown` (the installed fork) |
-| Radio audio | `local/bin/uconsole-rx-audio` | Digirig input -> speaker loopback (default sink is the speaker) |
-| CW decoder | `local/bin/uconsole-cw` | Decodes Digirig audio to text |
-| JS8Call | `local/bin/uconsole-js8call-setup` | Rig = Hamlib NET rigctl, `localhost:4532`, grid FM05, TCP API on; timestamped backup of the ini |
+| Stable CAT port | `uconsole/99-digirig.rules` | `/dev/digirig`, ModemManager ignored, starts rigctld on plug-in |
+| Rig control | `uconsole/rigctld-lab599.service` | Hamlib 2050, 9600 baud, `localhost:4532` (bound to all interfaces), RTS/DTR held low |
+| SDR++ <-> radio | `uconsole/bin/uconsole-sdrpp-rig` | Adds Rigctl Client + Scanner to `~/.config/sdrpp-brown` (the installed fork) |
+| Radio audio | `uconsole/bin/uconsole-rx-audio` | Digirig input -> speaker loopback (default sink is the speaker) |
+| CW decoder | `uconsole/bin/uconsole-cw` | Decodes Digirig audio to text |
+| JS8Call | `uconsole/bin/uconsole-js8call-setup` | Rig = Hamlib NET rigctl, `localhost:4532`, grid FM05, TCP API on; timestamped backup of the ini |
 | WSJT-X | manual | Rig = Hamlib NET rigctl, `localhost:4532`, audio = USB PnP Sound Device, PTT VOX |
 
 ## Lessons / safety

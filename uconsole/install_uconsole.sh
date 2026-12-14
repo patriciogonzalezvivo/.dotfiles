@@ -16,8 +16,8 @@ if [ "$platform" == "uconsole" ]; then
     sudo systemctl disable --now aiov2-gps.service 2>/dev/null || true
     sudo rm -f /etc/systemd/system/aiov2-gps.service
     sudo systemctl disable gpsd.service gpsd.socket 2>/dev/null || true
-    sudo install -m 755 "$here/local/bin/uconsole-gps-watch" /usr/local/bin/uconsole-gps-watch
-    sudo install -m 644 "$here/rpi/uconsole-gps-watch.service" /etc/systemd/system/uconsole-gps-watch.service
+    sudo install -m 755 "$here/uconsole/bin/uconsole-gps-watch" /usr/local/bin/uconsole-gps-watch
+    sudo install -m 644 "$here/uconsole/uconsole-gps-watch.service" /etc/systemd/system/uconsole-gps-watch.service
     sudo systemctl daemon-reload && sudo systemctl enable --now uconsole-gps-watch.service
 
     # LoRa (SX1262) sits on SPI1; the radio is powered on demand by uconsole-lora
@@ -45,25 +45,25 @@ if [ "$platform" == "uconsole" ] || [ "$platform" == "rpi" ]; then
         echo "Hotspot profile uconsole-ap created (SSID ${AP_SSID:-uconsole}, password $ap_pass)"
     fi
     mkdir -p ~/.local/bin ~/.local/share/applications
-    install -m 755 "$here/local/bin/uconsole-ap-gui" ~/.local/bin/uconsole-ap-gui
-    install -m 755 "$here/local/bin/uconsole-sdr-share" ~/.local/bin/uconsole-sdr-share
-    install -m 755 "$here/local/bin/uconsole-lora" ~/.local/bin/uconsole-lora
-    install -m 755 "$here/local/bin/uconsole-cw" ~/.local/bin/uconsole-cw
-    install -m 755 "$here/local/bin/uconsole-rx-audio" ~/.local/bin/uconsole-rx-audio
-    install -m 755 "$here/local/bin/uconsole-sdrpp-rig" ~/.local/bin/uconsole-sdrpp-rig
-    install -m 755 "$here/local/bin/uconsole-js8call-setup" ~/.local/bin/uconsole-js8call-setup
-    install -m 755 "$here/local/bin/uconsole-js8" ~/.local/bin/uconsole-js8
-    install -m 755 "$here/local/bin/uconsole-js8map" ~/.local/bin/uconsole-js8map
+    install -m 755 "$here/uconsole/bin/uconsole-ap-gui" ~/.local/bin/uconsole-ap-gui
+    install -m 755 "$here/uconsole/bin/uconsole-sdr-share" ~/.local/bin/uconsole-sdr-share
+    install -m 755 "$here/uconsole/bin/uconsole-lora" ~/.local/bin/uconsole-lora
+    install -m 755 "$here/uconsole/bin/uconsole-cw" ~/.local/bin/uconsole-cw
+    install -m 755 "$here/uconsole/bin/uconsole-rx-audio" ~/.local/bin/uconsole-rx-audio
+    install -m 755 "$here/uconsole/bin/uconsole-sdrpp-rig" ~/.local/bin/uconsole-sdrpp-rig
+    install -m 755 "$here/uconsole/bin/uconsole-js8call-setup" ~/.local/bin/uconsole-js8call-setup
+    install -m 755 "$here/uconsole/bin/uconsole-js8" ~/.local/bin/uconsole-js8
+    install -m 755 "$here/uconsole/bin/uconsole-js8map" ~/.local/bin/uconsole-js8map
     # Reticulum: nomadnet (pulls rns/lxmf), config and boot-time rnsd
     pipx install nomadnet >/dev/null 2>&1 || true
     pipx install rns >/dev/null 2>&1 || true
     pipx upgrade rns >/dev/null 2>&1 || true   # rnsd must match the RNS version bundled in nomadnet
     mkdir -p ~/.reticulum
     [ -f ~/.reticulum/config ] && ! grep -q 'TCP Server' ~/.reticulum/config && cp ~/.reticulum/config ~/.reticulum/config.bak
-    grep -q 'TCP Server' ~/.reticulum/config 2>/dev/null || install -m 644 "$here/reticulum/config.uconsole" ~/.reticulum/config
-    sed "s|@USER@|$USER|; s|@HOME@|$HOME|" "$here/rpi/rnsd.service" | sudo tee /etc/systemd/system/rnsd.service >/dev/null
+    grep -q 'TCP Server' ~/.reticulum/config 2>/dev/null || install -m 644 "$here/uconsole/reticulum.config" ~/.reticulum/config
+    sed "s|@USER@|$USER|; s|@HOME@|$HOME|" "$here/uconsole/rnsd.service" | sudo tee /etc/systemd/system/rnsd.service >/dev/null
     sudo systemctl daemon-reload   # rnsd is not enabled at boot: start it with 'sudo systemctl start rnsd'
-    install -m 644 "$here/local/share/applications/uconsole-ap.desktop" ~/.local/share/applications/uconsole-ap.desktop
+    install -m 644 "$here/uconsole/uconsole-ap.desktop" ~/.local/share/applications/uconsole-ap.desktop
 
     ~/.local/bin/uconsole-sdrpp-rig || true   # SDR++ Rigctl Client + Scanner modules
     ~/.local/bin/uconsole-js8call-setup || true   # JS8Call -> rigctld (needs JS8Call run once, and closed)
@@ -80,8 +80,8 @@ if [ "$platform" == "uconsole" ] || [ "$platform" == "rpi" ]; then
     [ -n "$WITH_QRZ" ] && { "$here/uconsole/install_qrz.sh" || echo "qrz: install failed"; }
 
     # Lab599 TX-500 via Digirig: /dev/digirig + rigctld on 127.0.0.1:4532 when plugged in
-    sudo install -m 644 "$here/rpi/99-digirig.rules" /etc/udev/rules.d/99-digirig.rules
-    sed "s|@USER@|$USER|" "$here/rpi/rigctld-lab599.service" | sudo tee /etc/systemd/system/rigctld-lab599.service >/dev/null
+    sudo install -m 644 "$here/uconsole/99-digirig.rules" /etc/udev/rules.d/99-digirig.rules
+    sed "s|@USER@|$USER|" "$here/uconsole/rigctld-lab599.service" | sudo tee /etc/systemd/system/rigctld-lab599.service >/dev/null
     sudo systemctl daemon-reload && sudo udevadm control --reload
 fi
 

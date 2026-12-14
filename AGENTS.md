@@ -12,7 +12,7 @@ Personal dotfiles and machine installers for macOS (`mac`) and my Linux machines
   `install_core.sh` is the exception: it must work via `curl` before the repo exists.
 - Never `sudo pip install` (PEP 668). Libraries go in a venv, CLI apps through `pipx`.
 - Hardware-specific installers (SDR, ham, uConsole) are never part of `install_machine.sh`. GPU/NVIDIA ones are allowed only if they are a no-op without the hardware (`install_power.sh`).
-- Helper commands live in `local/bin/` (installed to `~/.local/bin`, or `/usr/local/bin` for root services). systemd units, udev rules and service templates live in `rpi/`; GNOME settings in `gnome/`; per-app config in `nvim/ kitty/ git/ ssh/ rex/ gpsd/ reticulum/ razer/ gnuradio/ mbp/`.
+- Helper commands live in `local/bin/` (installed to `~/.local/bin`, or `/usr/local/bin` for root services). everything uConsole-only (installers, `uconsole-*` commands in `uconsole/bin/`, systemd units, udev rules, Reticulum config) lives in `uconsole/`; generic Raspberry Pi scripts are in `rpi/`; GNOME settings in `gnome/`; per-app config in `nvim/ kitty/ git/ ssh/ rex/ gpsd/ razer/ gnuradio/ mbp/`.
 - Pin versions that break (see Gotchas). Prefer a pinned download in `~/.local` over distro packages when the distro version is wrong.
 - Commit with the Copilot `Co-authored-by` trailer. Don't commit secrets: ssh keys, tailnet auth, AP passwords are generated or typed at install time.
 - `install_sdr.sh` may carry the owner's own uncommitted edits: don't commit or reformat it unless asked.
