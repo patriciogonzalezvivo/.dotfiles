@@ -9,6 +9,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
 if [ "$platform" == "uconsole" ]; then
     sudo sed -i 's|^DEVICES=.*|DEVICES="/dev/ttyS0"|' /etc/default/gpsd   # AIO v2 GPS, not the USB dongle (ttyACM0)
+    # -b: read-only. gpsd's u-blox probing switches this (non-u-blox) module to a binary mode with a frozen fake position
+    sudo sed -i 's|^GPSD_OPTIONS=.*|GPSD_OPTIONS="-n -b"|' /etc/default/gpsd
     # the AIO v2 GPS stays off at boot (power it with: aiov2_ctl GPS on); gpsd only runs while it is powered
     sudo systemctl disable --now aiov2-gps.service 2>/dev/null || true
     sudo rm -f /etc/systemd/system/aiov2-gps.service
@@ -49,6 +51,7 @@ if [ "$platform" == "uconsole" ] || [ "$platform" == "rpi" ]; then
     install -m 755 "$here/local/bin/uconsole-rx-audio" ~/.local/bin/uconsole-rx-audio
     install -m 755 "$here/local/bin/uconsole-sdrpp-rig" ~/.local/bin/uconsole-sdrpp-rig
     install -m 755 "$here/local/bin/uconsole-js8call-setup" ~/.local/bin/uconsole-js8call-setup
+    install -m 755 "$here/local/bin/uconsole-js8" ~/.local/bin/uconsole-js8
     # Reticulum: nomadnet (pulls rns/lxmf), config and boot-time rnsd
     pipx install nomadnet >/dev/null 2>&1 || true
     pipx install rns >/dev/null 2>&1 || true
