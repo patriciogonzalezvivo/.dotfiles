@@ -1,0 +1,24 @@
+# uConsole radio setup (TX-500 + Digirig)
+
+Installed by `install_ham.sh` (uConsole/Raspberry Pi only).
+
+| Piece | File | Notes |
+|---|---|---|
+| Stable CAT port | `rpi/99-digirig.rules` | `/dev/digirig`, ModemManager ignored, starts rigctld on plug-in |
+| Rig control | `rpi/rigctld-lab599.service` | Hamlib 2050, 9600 baud, `localhost:4532` (bound to all interfaces), RTS/DTR held low |
+| SDR++ <-> radio | `local/bin/uconsole-sdrpp-rig` | Adds Rigctl Client + Scanner to `~/.config/sdrpp-brown` (the installed fork) |
+| Radio audio | `local/bin/uconsole-rx-audio` | Digirig input -> speaker loopback (default sink is the speaker) |
+| CW decoder | `local/bin/uconsole-cw` | Decodes Digirig audio to text |
+| JS8Call | `local/bin/uconsole-js8call-setup` | Rig = Hamlib NET rigctl, `localhost:4532`, grid FM05; timestamped backup of the ini |
+| WSJT-X | manual | Rig = Hamlib NET rigctl, `localhost:4532`, audio = USB PnP Sound Device, PTT VOX |
+
+## Lessons / safety
+- RTS/DTR left high on the Digirig keys the radio (TX stuck even after a power cycle). `rigctld` runs with `-C rts_state=OFF,dtr_state=OFF`.
+- Only `rigctld` may hold the serial port; flrig/fldigi must use Hamlib NET (`localhost:4532`), not the serial device.
+- Keep **Enable Tx** and **Tune** off in WSJT-X/JS8Call unless transmitting; no callsign is set (listen only).
+- VarAC (Windows x86) is not set up: it needs Wine + box64 on this ARM64 CM4.
+
+## JS8Call previous values (before setup)
+`Rig=None`, `CATNetworkPort=` (empty), `MyGrid=` (empty), `MyCall=` (empty), PTT = VOX,
+audio in = Digirig (USB PnP Sound Device), audio out = built-in speaker.
+Backups: `~/.config/JS8Call.ini.bak-*` on the device.

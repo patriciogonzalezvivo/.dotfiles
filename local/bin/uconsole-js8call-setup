@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""Point JS8Call at the TX-500's rigctld (localhost:4532). Close JS8Call first; backs up the ini; safe to rerun.
+  uconsole-js8call-setup [--grid FM05] [--call CALLSIGN]
+PTT is left as it was (VOX); with no callsign set JS8Call cannot transmit."""
+import argparse, os, re, shutil, subprocess, sys, time
+ap = argparse.ArgumentParser()
+ap.add_argument('--grid', default='FM05')
+ap.add_argument('--call')
+a = ap.parse_args()
+if subprocess.run(['pgrep', '-x', 'js8call'], capture_output=True).returncode == 0:
+    sys.exit('Close JS8Call first.')
+p = os.path.expanduser('~/.config/JS8Call.ini')
+if not os.path.exists(p):
+    sys.exit('Run JS8Call once first to create ' + p)
+shutil.copy(p, p + '.bak-' + time.strftime('%Y%m%d-%H%M%S'))
+s = open(p).read()
+for k, v in {'Rig': 'Hamlib NET rigctl', 'CATNetworkPort': 'localhost:4532', 'MyGrid': a.grid,
+             **({'MyCall': a.call} if a.call else {})}.items():
+    s, n = re.subn(r'(?m)^%s=.*$' % k, '%s=%s' % (k, v), s, count=1)
+    if not n:
+        sys.exit('key %s not found in %s' % (k, p))
+open(p, 'w').write(s)
+print('ok')
