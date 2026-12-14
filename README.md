@@ -57,6 +57,7 @@ Per-script details are below. Hardware-specific installers (SDR, ham, GPU) are n
 
 * `install_tailscale.sh`: system Tailscale node `<hostname>-ts` (+ sshd) so my Linux machines can SSH to each other. Pair with `REX_TAILNET=<hostname> ./install_rex.sh` for the Rex node
 
+* `install_power.sh`: NVIDIA laptops: disable GPU runtime power management and enable the nvidia suspend/resume services (fixes GPU hangs and bad resume on blade)
 * `install_gnome.sh`: load blade's GNOME settings and hotkeys (`gnome/blade.dconf`) on zenbook / stealth
 
 ## Raspberry Pi specific scripts

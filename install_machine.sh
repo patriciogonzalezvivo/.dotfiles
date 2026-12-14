@@ -17,4 +17,5 @@ sudo -v
 REX_TAILNET="$host" ./install_rex.sh
 TS_NAME="$host-ts" ./install_tailscale.sh
 ./install_gnome.sh
+./install_power.sh
 echo "Done. Log out and back in to apply GNOME extensions/hotkeys."
