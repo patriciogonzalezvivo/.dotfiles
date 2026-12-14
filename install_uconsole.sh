@@ -74,6 +74,10 @@ if [ "$platform" == "uconsole" ] || [ "$platform" == "rpi" ]; then
             && sudo apt-get install -y "/tmp/$gt_deb" || echo "GridTracker: install failed"
     fi
 
+    "$here/install_js8spotter.sh" || echo "JS8Spotter: install failed"
+    # qrz is built from source (30+ min on a CM4): run ./install_qrz.sh yourself, here it only runs when asked
+    [ -n "$WITH_QRZ" ] && { "$here/install_qrz.sh" || echo "qrz: install failed"; }
+
     # Lab599 TX-500 via Digirig: /dev/digirig + rigctld on 127.0.0.1:4532 when plugged in
     sudo install -m 644 "$here/rpi/99-digirig.rules" /etc/udev/rules.d/99-digirig.rules
     sed "s|@USER@|$USER|" "$here/rpi/rigctld-lab599.service" | sudo tee /etc/systemd/system/rigctld-lab599.service >/dev/null
