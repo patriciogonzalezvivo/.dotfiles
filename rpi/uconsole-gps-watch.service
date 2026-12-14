@@ -1,0 +1,11 @@
+[Unit]
+Description=Start gpsd while the AIO v2 GPS module is powered on
+After=multi-user.target
+
+[Service]
+ExecStart=/usr/local/bin/uconsole-gps-watch
+ExecStopPost=-/usr/bin/systemctl stop gpsd.service gpsd.socket
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

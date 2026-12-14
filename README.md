@@ -47,7 +47,8 @@ Per-script details are below. Hardware-specific installers (SDR, ham, GPU) are n
 
 * `install_sdr.sh`: Software Define Radio apps
 
-* `install_ham.sh`: Portable comms station (HF/FT8, Meshtastic, ADS-B, AIS, GOES, GPS, Starlink hotspot) for the uConsole + AIO v2
+* `install_ham.sh`: Portable comms station (HF/FT8, Meshtastic, ADS-B, AIS, GOES, GPS, Starlink hotspot) for the uConsole + AIO v2. On the uConsole it calls `install_uconsole.sh`
+* `install_uconsole.sh`: uConsole-only setup: AIO v2 GPS off at boot with gpsd started only while it is powered (`uconsole-gps-watch`), LoRa SPI, MeshCore, hotspot, Reticulum, Digirig/TX-500
 
 * `install_python.sh`: Install Python with env sandboxes
 
