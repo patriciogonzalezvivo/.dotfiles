@@ -52,6 +52,7 @@ if [ "$platform" == "uconsole" ] || [ "$platform" == "rpi" ]; then
     install -m 755 "$here/local/bin/uconsole-sdrpp-rig" ~/.local/bin/uconsole-sdrpp-rig
     install -m 755 "$here/local/bin/uconsole-js8call-setup" ~/.local/bin/uconsole-js8call-setup
     install -m 755 "$here/local/bin/uconsole-js8" ~/.local/bin/uconsole-js8
+    install -m 755 "$here/local/bin/uconsole-js8map" ~/.local/bin/uconsole-js8map
     # Reticulum: nomadnet (pulls rns/lxmf), config and boot-time rnsd
     pipx install nomadnet >/dev/null 2>&1 || true
     pipx install rns >/dev/null 2>&1 || true
@@ -65,6 +66,13 @@ if [ "$platform" == "uconsole" ] || [ "$platform" == "rpi" ]; then
 
     ~/.local/bin/uconsole-sdrpp-rig || true   # SDR++ Rigctl Client + Scanner modules
     ~/.local/bin/uconsole-js8call-setup || true   # JS8Call -> rigctld (needs JS8Call run once, and closed)
+
+    # GridTracker 2 (station map; arm64 .deb from gridtracker.org, ~150 MB, updates itself). JS8Call needs its "WSJT-X server" mode.
+    if ! dpkg -s gridtracker2 >/dev/null 2>&1; then
+        gt_deb="GridTracker2-2.261211.0-arm64.deb"
+        curl -fsSL -o "/tmp/$gt_deb" "https://download2.gridtracker.org/$gt_deb" \
+            && sudo apt-get install -y "/tmp/$gt_deb" || echo "GridTracker: install failed"
+    fi
 
     # Lab599 TX-500 via Digirig: /dev/digirig + rigctld on 127.0.0.1:4532 when plugged in
     sudo install -m 644 "$here/rpi/99-digirig.rules" /etc/udev/rules.d/99-digirig.rules

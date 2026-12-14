@@ -9,7 +9,7 @@ Installed by `install_ham.sh` (uConsole/Raspberry Pi only).
 | SDR++ <-> radio | `local/bin/uconsole-sdrpp-rig` | Adds Rigctl Client + Scanner to `~/.config/sdrpp-brown` (the installed fork) |
 | Radio audio | `local/bin/uconsole-rx-audio` | Digirig input -> speaker loopback (default sink is the speaker) |
 | CW decoder | `local/bin/uconsole-cw` | Decodes Digirig audio to text |
-| JS8Call | `local/bin/uconsole-js8call-setup` | Rig = Hamlib NET rigctl, `localhost:4532`, grid FM05; timestamped backup of the ini |
+| JS8Call | `local/bin/uconsole-js8call-setup` | Rig = Hamlib NET rigctl, `localhost:4532`, grid FM05, TCP API on; timestamped backup of the ini |
 | WSJT-X | manual | Rig = Hamlib NET rigctl, `localhost:4532`, audio = USB PnP Sound Device, PTT VOX |
 
 ## Lessons / safety
@@ -19,7 +19,7 @@ Installed by `install_ham.sh` (uConsole/Raspberry Pi only).
 - VarAC (Windows x86) is not set up: it needs Wine + box64 on this ARM64 CM4.
 
 ## JS8Call previous values (before setup)
-`Rig=None`, `CATNetworkPort=` (empty), `MyGrid=` (empty), `MyCall=` (empty), PTT = VOX,
+`Rig=None`, `CATNetworkPort=` (empty), `MyGrid=` (empty), `MyCall=` (empty), `TCPEnabled=false`, PTT = VOX,
 audio in = Digirig (USB PnP Sound Device), audio out = built-in speaker.
 Backups: `~/.config/JS8Call.ini.bak-*` on the device.
 
@@ -34,5 +34,9 @@ Backups: `~/.config/JS8Call.ini.bak-*` on the device.
 | `uconsole-cw [-w WPM] [-t HZ] [-v]` | Decodes CW audio from the Digirig to text (close other audio apps first) |
 | `uconsole-sdrpp-rig` | Adds Rigctl Client + Scanner to SDR++ (close SDR++ first); then click **Start** in the Rigctl Client panel |
 | `uconsole-js8call-setup [--grid FM05] [--call CALL]` | Points JS8Call at `rigctld` `localhost:4532`; close JS8Call first; backs up `~/.config/JS8Call.ini` |
+| `uconsole-js8 [--calls]` | Listen-only console view of JS8Call through its TCP API (port 2442): received text, directed messages, spots. JS8Call must be running |
+| `uconsole-js8map [--home FM05] [--port 8088]` | Leaflet map of heard JS8Call stations at `http://localhost:8088` (needs internet for tiles; stations show once their grid is known); data in `~/.local/share/uconsole-js8map/` |
+
+**GridTracker 2** (arm64 .deb, ~150 MB, installed by `install_uconsole.sh`) is the full-featured alternative. Its JS8Call support targets the *JS8Call-Improved* fork through the WSJT-X UDP server; the Debian JS8Call 2.2.0 may not work with it, so `uconsole-js8map` is the dependable option.
 
 Rerun `install_uconsole.sh` (or `install_ham.sh`, which calls it) to reinstall all of them.

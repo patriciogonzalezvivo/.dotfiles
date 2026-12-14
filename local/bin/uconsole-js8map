@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""uconsole-js8map: map of the stations JS8Call hears (listen only).
+
+  uconsole-js8map [--home FM05] [--port 8088] [--host 127.0.0.1]
+
+Reads JS8Call's TCP API (127.0.0.1:2442) and serves a Leaflet map at http://localhost:8088
+(map tiles need internet). Stations appear once JS8Call has seen their grid square.
+Data is kept in ~/.local/share/uconsole-js8map/stations.json. Never transmits.
+"""
+import argparse, http.server, json, math, os, re, socket, sys, threading, time
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--home', default='FM05')
+ap.add_argument('--port', type=int, default=8088)
+ap.add_argument('--host', default='127.0.0.1')
+ap.add_argument('--api-port', type=int, default=2442)
+a = ap.parse_args()
+
+D = os.path.expanduser('~/.local/share/uconsole-js8map')
+os.makedirs(D, exist_ok=True)
+DATA = D + '/stations.json'
+GRID = re.compile(r'\b([A-R]{2}[0-9]{2}(?:[A-X]{2})?)\b', re.I)
+CALL = re.compile(r'^\s*([A-Z0-9/]{3,}):')
+stations = json.load(open(DATA)) if os.path.exists(DATA) else {}
+
+def latlon(g):
+    g = g.upper()
+    lon = (ord(g[0]) - 65) * 20 - 180 + int(g[2]) * 2
+    lat = (ord(g[1]) - 65) * 10 - 90 + int(g[3])
+    if len(g) >= 6:
+        lon += (ord(g[4]) - 65) / 12 + 1 / 24
+        lat += (ord(g[5]) - 65) / 24 + 1 / 48
+    else:
+        lon += 1; lat += 0.5
+    return lat, lon
+
+def dist_bearing(a1, o1, a2, o2):
+    p1, p2, dl = map(math.radians, (a1, a2, o2 - o1))
+    d = 2 * 6371 * math.asin(math.sqrt(math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2))
+    b = math.degrees(math.atan2(math.sin(dl) * math.cos(p2), math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl)))
+    return round(d), round(b % 360)
+
+hlat, hlon = latlon(a.home)
+
+def add(call, grid, snr=None):
+    if not call or not grid or not GRID.fullmatch(grid):
+        return
+    lat, lon = latlon(grid)
+    km, brg = dist_bearing(hlat, hlon, lat, lon)
+    stations[call] = {'call': call, 'grid': grid.upper(), 'lat': lat, 'lon': lon, 'km': km, 'bearing': brg,
+                      'snr': snr, 'heard': time.strftime('%Y-%m-%d %H:%M:%S')}
+    json.dump(stations, open(DATA, 'w'))
+    print('%s %-10s %-6s %5d km %3d deg  SNR %s' % (time.strftime('%H:%M:%S'), call, grid.upper(), km, brg, snr))
+
+def reader():
+    while True:
+        try:
+            s = socket.create_connection(('127.0.0.1', a.api_port), timeout=5)
+        except OSError:
+            time.sleep(5); continue
+        s.settimeout(1)
+        send = lambda t: s.sendall((json.dumps({'type': t, 'value': '', 'params': {}}) + '\n').encode())
+        buf, last = b'', 0
+        try:
+            while True:
+                if time.time() - last > 60:
+                    send('RX.GET_CALL_ACTIVITY'); last = time.time()
+                try:
+                    d = s.recv(65536)
+                    if not d:
+                        break
+                    buf += d
+                except socket.timeout:
+                    continue
+                while b'\n' in buf:
+                    line, buf = buf.split(b'\n', 1)
+                    try:
+                        m = json.loads(line)
+                    except ValueError:
+                        continue
+                    t, v, p = m.get('type', ''), m.get('value', ''), m.get('params', {}) or {}
+                    if t == 'RX.CALL_ACTIVITY':
+                        for c, i in p.items():
+                            if isinstance(i, dict):
+                                add(c, i.get('GRID', ''), i.get('SNR'))
+                    elif t == 'RX.SPOT':
+                        add(p.get('CALL'), p.get('GRID'), p.get('SNR'))
+                    elif t in ('RX.DIRECTED', 'RX.ACTIVITY'):
+                        c, g = CALL.match(v), GRID.search(v)
+                        if c and g:
+                            add(c.group(1), g.group(1), p.get('SNR'))
+        except OSError:
+            pass
+        time.sleep(5)
+
+PAGE = '''<!doctype html><meta charset=utf-8><title>JS8Call stations</title>
+<link rel=stylesheet href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>html,body,#m{height:100%;margin:0}</style><div id=m></div>
+<script>
+const home=[@LAT@,@LON@],m=L.map('m').setView(home,3);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap',maxZoom:12}).addTo(m);
+L.circleMarker(home,{color:'red',radius:7}).addTo(m).bindPopup('Home @HOME@');
+const g=L.layerGroup().addTo(m);
+async function r(){const s=await (await fetch('stations.json')).json();g.clearLayers();
+for(const k in s){const x=s[k];L.circleMarker([x.lat,x.lon],{radius:6}).addTo(g)
+.bindPopup(`<b>${x.call}</b><br>${x.grid} - ${x.km} km @ ${x.bearing}&deg;<br>SNR ${x.snr}<br>${x.heard}`);
+L.polyline([home,[x.lat,x.lon]],{weight:1,opacity:.4}).addTo(g)}}
+r();setInterval(r,10000);
+</script>'''.replace('@LAT@', str(hlat)).replace('@LON@', str(hlon)).replace('@HOME@', a.home)
+
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *x): pass
+    def do_GET(self):
+        if self.path.startswith('/stations.json'):
+            body, ct = json.dumps(stations).encode(), 'application/json'
+        else:
+            body, ct = PAGE.encode(), 'text/html'
+        self.send_response(200); self.send_header('Content-Type', ct); self.end_headers(); self.wfile.write(body)
+
+threading.Thread(target=reader, daemon=True).start()
+print('Map: http://%s:%d  (listen only; Ctrl-C to quit)' % (a.host, a.port))
+try:
+    http.server.ThreadingHTTPServer((a.host, a.port), H).serve_forever()
+except KeyboardInterrupt:
+    pass

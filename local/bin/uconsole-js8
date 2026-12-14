@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""uconsole-js8: listen-only console view of JS8Call (via its TCP API, 127.0.0.1:2442).
+
+  uconsole-js8 [--host H] [--port P] [--calls]
+
+Run JS8Call first (uconsole-js8call-setup enables the API). Prints received text, directed
+messages and stations heard; --calls lists the heard-callsign table every 60 s. It never transmits.
+"""
+import argparse, json, socket, sys, time
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--host', default='127.0.0.1')
+ap.add_argument('--port', type=int, default=2442)
+ap.add_argument('--calls', action='store_true')
+a = ap.parse_args()
+
+try:
+    sock = socket.create_connection((a.host, a.port), timeout=5)
+except OSError as e:
+    sys.exit('Cannot reach JS8Call API at %s:%d (%s). Is JS8Call running with the TCP API enabled?' % (a.host, a.port, e))
+sock.settimeout(1)
+ts = lambda: time.strftime('%H:%M:%S')
+send = lambda t: sock.sendall((json.dumps({'type': t, 'value': '', 'params': {}}) + '\n').encode())
+send('STATION.GET_CALLSIGN'); send('STATION.GET_GRID'); send('RIG.GET_FREQ')
+print('Connected to JS8Call at %s:%d (listen only). Ctrl-C to quit.' % (a.host, a.port))
+
+buf, last = b'', 0
+try:
+    while True:
+        if a.calls and time.time() - last > 60:
+            send('RX.GET_CALL_ACTIVITY'); last = time.time()
+        try:
+            d = sock.recv(65536)
+            if not d:
+                sys.exit('JS8Call closed the connection.')
+            buf += d
+        except socket.timeout:
+            continue
+        while b'\n' in buf:
+            line, buf = buf.split(b'\n', 1)
+            try:
+                m = json.loads(line)
+            except ValueError:
+                continue
+            t, v, p = m.get('type', ''), m.get('value', ''), m.get('params', {}) or {}
+            if t in ('RX.DIRECTED', 'RX.ACTIVITY'):
+                print('%s %-12s %+3s dB %5s Hz  %s' % (ts(), t[3:], p.get('SNR', ''), p.get('OFFSET', p.get('FREQ', '')), v))
+            elif t == 'RX.SPOT':
+                print('%s SPOT        %s %s dB  %s' % (ts(), p.get('CALL', ''), p.get('SNR', ''), p.get('GRID', '')))
+            elif t == 'RX.CALL_ACTIVITY':
+                print('%s HEARD       %s' % (ts(), ', '.join(sorted(p)) or '-'))
+            elif t in ('STATION.CALLSIGN', 'STATION.GRID'):
+                print('%s %s %s' % (ts(), t, v))
+            elif t == 'RIG.FREQ':
+                print('%s RIG.FREQ    dial %s Hz' % (ts(), p.get('DIAL', v)))
+except KeyboardInterrupt:
+    pass
